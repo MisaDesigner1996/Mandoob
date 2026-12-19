@@ -1,0 +1,1123 @@
+import {useState, type FormEvent} from 'react';
+import {
+  ArrowRight,
+  Building2,
+  Check,
+  ChevronDown,
+  ChevronRight,
+  FileSpreadsheet,
+  Globe,
+  Layers,
+  MapPin,
+  Menu,
+  MessageSquare,
+  Plus,
+  Route,
+  ScanLine,
+  ShieldCheck,
+  ShoppingBag,
+  Smartphone,
+  X,
+} from 'lucide-react';
+import {
+  DrimeCloverMark,
+  DrimeHeroCollage,
+  DrimeLimeFeatureArt,
+  DrimeSafetyVisualCard,
+  DrimeShareLinkPhotoCard,
+  DrimeWorkspacePhotoCard,
+} from '../components/DrimeVisuals';
+import {ScrollReveal} from '../components/ScrollReveal';
+import driverPinA from '../assets/images/mandoob_driver_pin_a_1797632063948.jpg';
+import driverPinB from '../assets/images/mandoob_driver_pin_b_1797632064503.jpg';
+
+const NAV_LINKS = [
+  {label: 'Features', href: '#drime-features'},
+  {label: 'Solutions', href: '#drime-solutions'},
+  {label: 'Integrations', href: '#drime-integrations'},
+  {label: 'Pricing', href: '#drime-pricing'},
+  {label: 'FAQ', href: '#drime-faq'},
+];
+
+const MODE_TABS: {
+  key: 'dispatch' | 'drivers' | 'hubs' | 'cod';
+  label: string;
+  heading: string;
+  body: string;
+  cta: string;
+}[] = [
+  {
+    key: 'dispatch',
+    label: 'Dispatch',
+    heading: 'Auto-dispatch built for speed',
+    body: 'Cluster incoming orders by zone, balance stops across bikes and vans, and run every shift under your own white-label brand.',
+    cta: 'Explore dispatch',
+  },
+  {
+    key: 'drivers',
+    label: 'Drivers',
+    heading: 'One mobile app your riders love',
+    body: 'Step-by-step navigation, barcode pickup scans, doorstep photo proof, OTP handoff, and live shift earnings in one place.',
+    cta: 'Explore driver app',
+  },
+  {
+    key: 'hubs',
+    label: 'Hubs',
+    heading: 'Airtight multi-hub sorting',
+    body: 'Scan inbound bags, assign warehouse racks, track inter-branch transfers, and flag exceptions before a delivery misses its window.',
+    cta: 'Explore hub ops',
+  },
+  {
+    key: 'cod',
+    label: 'COD',
+    heading: 'Zero-gap cash reconciliation',
+    body: 'Every collected dollar links directly to the rider wallet, merchant ledger, and branch cashier desk before close of shift.',
+    cta: 'Explore COD desk',
+  },
+];
+
+const ROW_ONE_ITEMS = [
+  {
+    title: 'Shared dispatch desk',
+    desc: 'Keep dispatchers, hub leads, and customer support aligned on every parcel and route inside one real-time board.',
+  },
+  {
+    title: 'Driver mobile app',
+    desc: 'Push optimized multi-stop manifests directly to iOS and Android with instant rerouting when urgent pickups arrive.',
+  },
+  {
+    title: 'Merchant portal',
+    desc: 'Let B2B clients book orders, upload bulk CSVs, print shipping labels, and download invoices without emailing your office.',
+  },
+];
+
+const ROW_TWO_ITEMS = [
+  {
+    title: 'Barcode chain-of-custody',
+    desc: 'Every pickup, hub intake, line-haul transfer, and doorstep handoff is timestamped with exact operator identity.',
+  },
+  {
+    title: 'Proof of delivery',
+    desc: 'Require doorstep photos, recipient signatures, GPS location stamps, or one-time SMS passcodes on high-value parcels.',
+  },
+  {
+    title: 'COD protection',
+    desc: 'Set rider cash limits, block unverified handovers, and generate signed shift-end settlement sheets in seconds.',
+  },
+];
+
+const ROW_THREE_ITEMS = [
+  {
+    title: 'Live tracking links',
+    desc: 'Give end recipients a clean branded tracking page showing live ETA, courier details, and delivery confirmation.',
+  },
+  {
+    title: 'WhatsApp & SMS alerts',
+    desc: 'Trigger automatic notifications on pickup, out-for-delivery, failed attempt, and final drop to cut support calls.',
+  },
+  {
+    title: 'Multi-branch sync',
+    desc: 'Coordinate regional depots, city zones, and custom merchant rate cards from one unified command center.',
+  },
+];
+
+const SIX_FEATURES = [
+  {
+    title: 'All-in-one workspace',
+    desc: 'Orders, routes, sorting hubs, COD wallets, and merchant invoices connected in one clean operations desk.',
+    link: 'See everything included',
+    icon: Layers,
+    tileClass: 'bg-[#e6fce9] text-[#15803d]',
+  },
+  {
+    title: 'Route & zone dispatch',
+    desc: 'Automatically group shipments by city zone, vehicle type, and promised delivery window in seconds.',
+    link: 'Explore auto-dispatch',
+    icon: Route,
+    tileClass: 'bg-[#e3f6ff] text-[#0369a1]',
+  },
+  {
+    title: 'COD reconciliation',
+    desc: 'Track collected cash across drivers, branches, and merchants with zero spreadsheet guesswork.',
+    link: 'Learn about COD safety',
+    icon: ShieldCheck,
+    tileClass: 'bg-[#eefed1] text-[#3f6212]',
+  },
+  {
+    title: 'Mobile apps anywhere',
+    desc: 'Dedicated iOS and Android apps for couriers plus browser portals for office teams and B2B merchants.',
+    link: 'Get the apps',
+    icon: Smartphone,
+    tileClass: 'bg-[#e8f8f5] text-[#0f766e]',
+  },
+  {
+    title: 'Branded live tracking',
+    desc: 'Send tracking links with your own logo, colors, and domain plus automated WhatsApp and SMS updates.',
+    link: 'See how tracking works',
+    icon: MapPin,
+    tileClass: 'bg-[#fae8ff] text-[#86198f]',
+  },
+  {
+    title: 'Built for simplicity',
+    desc: 'Onboard new dispatchers, riders, and warehouse staff in one afternoon—no complex training manuals needed.',
+    link: 'Get started',
+    icon: ScanLine,
+    tileClass: 'bg-[#ecfccb] text-[#3f6212]',
+  },
+];
+
+const TESTIMONIALS = [
+  {
+    quote:
+      '“Mandoob cut our morning dispatch prep in half. Every rider gets clean stops, scans, and COD totals right away.”',
+    handle: '@tariq.ops',
+    role: 'Operations Director · Placeholder',
+    avatar: driverPinA,
+    cardClass: 'drime-card-mint',
+  },
+  {
+    quote:
+      '“A fast, reliable platform for sorting multi-hub volume and closing driver cash without chasing paper sheets.”',
+    handle: '@omar.hubs',
+    role: 'Hub Supervisor · Placeholder',
+    avatar: driverPinB,
+    cardClass: 'drime-card-blush',
+  },
+  {
+    quote:
+      '“Perfect for merchant clients. Branded tracking links and automatic alerts cut our ETA support calls drastically.”',
+    handle: '@karim.fleet',
+    role: 'Fleet Manager · Placeholder',
+    avatar: driverPinA,
+    cardClass: 'drime-card-lime',
+  },
+];
+
+const INTEGRATIONS = [
+  {
+    title: 'Shopify & WooCommerce',
+    desc: 'Pull new e-commerce orders automatically and sync tracking status back to every storefront.',
+    detail: 'Connect store orders in minutes so merchants never re-type addresses or phone numbers manually.',
+    icon: ShoppingBag,
+  },
+  {
+    title: 'WhatsApp & SMS Alerts',
+    desc: 'Send automated pickup, out-for-delivery, and OTP handoff messages under your courier brand.',
+    detail: 'Reduce failed doorstep attempts by letting buyers confirm delivery windows right from their phone.',
+    icon: MessageSquare,
+  },
+  {
+    title: 'Maps & Route Guidance',
+    desc: 'Turn street pins into smart multi-stop routes with accurate ETAs for bikes, cars, and vans.',
+    detail: 'Cluster high-density neighborhoods automatically and balance workloads across every active shift.',
+    icon: MapPin,
+  },
+  {
+    title: 'Accounting & COD Export',
+    desc: 'Export clean merchant invoices, tax summaries, and shift-end driver cash ledgers anytime.',
+    detail: 'Keep finance closed on time with downloadable CSV reports matched against every completed parcel.',
+    icon: FileSpreadsheet,
+  },
+];
+
+const PRICING_TIERS = [
+  {
+    name: 'Demo',
+    price: 'Free',
+    note: '14-day guided sandbox',
+    cta: 'Start free trial',
+    featured: false,
+    items: ['Unlimited test shipments', 'Dispatcher & driver app preview', 'Workflow consultation'],
+  },
+  {
+    name: 'Business',
+    price: '$239',
+    note: 'Per month · 1,500 deliveries',
+    cta: 'Book a demo',
+    featured: true,
+    items: ['Unlimited dispatcher seats', 'COD 3-party wallets & invoices', 'Merchant portal & live tracking'],
+  },
+  {
+    name: 'Enterprise',
+    price: 'Custom',
+    note: 'Multi-branch & white-label',
+    cta: 'Talk to sales',
+    featured: false,
+    items: ['Full branded iOS & Android apps', 'Custom domain & WhatsApp sender', 'Multi-hub sorting & SLA support'],
+  },
+];
+
+const FAQ_LEFT = [
+  {
+    q: 'Is Mandoob built for courier companies or individual shoppers?',
+    a: 'Mandoob is built strictly for courier companies, express fleets, and 3PL operators. We give you the software to run your office team, drivers, merchant clients, and recipient tracking—all under your own brand.',
+  },
+  {
+    q: 'What makes Mandoob different from generic delivery tools?',
+    a: 'Mandoob connects all four sides of a courier business natively: central dispatch, barcode hub sorting, 3-party COD reconciliation, and white-label tracking portals in one clean system.',
+  },
+  {
+    q: 'Can we run Mandoob under our own logo and domain?',
+    a: 'Yes. Your merchant portal, recipient tracking links, email/WhatsApp sender identity, and optional driver mobile apps carry your courier brand—not ours.',
+  },
+  {
+    q: 'Can we test Mandoob with our real workflow first?',
+    a: 'Yes. Every new fleet can book a guided 14-day sandbox with sample shipments, driver app previews, and zone setup tailored to your city.',
+  },
+];
+
+const FAQ_RIGHT = [
+  {
+    q: 'How does Cash on Delivery (COD) reconciliation work?',
+    a: 'Every COD parcel updates the driver’s shift wallet on doorstep completion. At end of shift, your cashier matches collected cash in one click and settles merchant balances accurately.',
+  },
+  {
+    q: 'Can merchants book orders and print labels themselves?',
+    a: 'Yes. Your B2B clients get their own login to enter single orders, upload bulk spreadsheets, print airway bills, view rate cards, and check invoice status anytime.',
+  },
+  {
+    q: 'Does Mandoob support multiple sorting hubs and branches?',
+    a: 'Yes. Assign hub racks, scan inbound and outbound bags, monitor inter-branch transfers, and control staff permissions per depot or city.',
+  },
+  {
+    q: 'What happens if our delivery volume grows suddenly?',
+    a: 'Plans scale smoothly with monthly shipment volume, keeping unlimited dispatcher seats and full driver visibility ready during peak seasons.',
+  },
+];
+
+const FOOTER_COLUMNS = [
+  {
+    title: 'Product',
+    links: ['Dispatch Desk', 'Driver App', 'Hub Scanning', 'Merchant Portal', 'Live Tracking', 'COD Wallets', 'Route Planning', 'Proof of Delivery', 'Rate Cards', 'Pricing'],
+  },
+  {
+    title: 'Solutions',
+    links: ['Express Couriers', '3PL Fleets', 'E-Commerce Delivery', 'Same-Day Urban', 'B2B Distribution', 'Cold Chain', 'Grocery & Pharma', 'Enterprise Fleets'],
+  },
+  {
+    title: 'Resources',
+    links: ['Case Studies', 'Workflow Guides', 'Onboarding', 'Security', 'Help Center', 'Integrations', 'Release Notes', 'System Status'],
+  },
+  {
+    title: 'Company',
+    links: ['About Mandoob', 'Book a Demo', 'Partners', 'Contact Sales', 'LinkedIn', 'X / Twitter'],
+  },
+  {
+    title: 'Compare',
+    links: ['vs Spreadsheets', 'vs WhatsApp Dispatch', 'vs Legacy ERP', 'vs Custom Builds', 'Migration Guide'],
+  },
+  {
+    title: 'Tools',
+    links: ['COD Calculator', 'Zone Planner', 'SLA Estimator', 'Label Preview', 'CSV Importer'],
+  },
+];
+
+function AccordionRow({
+  items,
+  activeIdx,
+  onSelect,
+  onLearnMore,
+}: {
+  items: {title: string; desc: string}[];
+  activeIdx: number;
+  onSelect: (idx: number) => void;
+  onLearnMore: () => void;
+}) {
+  return (
+    <div className="divide-y divide-[#e6ece8] border-t border-[#e6ece8] mt-7">
+      {items.map((item, idx) => {
+        const isOpen = activeIdx === idx;
+        return (
+          <div key={item.title} className="py-3.5 sm:py-4">
+            <button
+              type="button"
+              onClick={() => onSelect(idx)}
+              className="flex min-h-[40px] w-full items-center justify-between gap-3 text-left cursor-pointer"
+              aria-expanded={isOpen}
+            >
+              <span
+                className={`text-[14.5px] font-semibold transition-colors ${
+                  isOpen ? 'text-[#061b12]' : 'text-[#6c7d74] hover:text-[#061b12]'
+                }`}
+              >
+                {item.title}
+              </span>
+              <ChevronDown
+                className={`h-4 w-4 shrink-0 text-[#6c7d74] transition-transform duration-300 ${
+                  isOpen ? 'rotate-180 text-[#061b12]' : ''
+                }`}
+                aria-hidden="true"
+              />
+            </button>
+            <div className="accordion-panel" data-open={isOpen}>
+              <div className="accordion-inner">
+                <div className="pt-2 pb-1 pr-2 space-y-3.5">
+                  <p className="text-[13.5px] leading-[1.6] text-[#4e6157]">{item.desc}</p>
+                  <button
+                    type="button"
+                    onClick={onLearnMore}
+                    className="inline-flex min-h-[40px] items-center justify-center rounded-lg bg-[#3be057] px-4 py-2 text-[12px] font-semibold text-[#032417] hover:bg-[#2ed14b] transition-colors cursor-pointer"
+                  >
+                    Learn more
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+export default function OptionTwoDrime() {
+  const [mobileMenu, setMobileMenu] = useState(false);
+  const [activeMode, setActiveMode] = useState<'dispatch' | 'drivers' | 'hubs' | 'cod'>('dispatch');
+  const [rowOneIdx, setRowOneIdx] = useState(0);
+  const [rowTwoIdx, setRowTwoIdx] = useState(0);
+  const [rowThreeIdx, setRowThreeIdx] = useState(0);
+  const [openIntegration, setOpenIntegration] = useState<number | null>(null);
+  const [openFaq, setOpenFaq] = useState<string>('L-0');
+  const [lang, setLang] = useState<'English' | 'العربية'>('English');
+
+  const [demoOpen, setDemoOpen] = useState(false);
+  const [fullName, setFullName] = useState('');
+  const [company, setCompany] = useState('');
+  const [email, setEmail] = useState('');
+  const [fleet, setFleet] = useState('15–50 drivers');
+  const [formErr, setFormErr] = useState('');
+  const [sent, setSent] = useState(false);
+
+  const currentTab = MODE_TABS.find((t) => t.key === activeMode) ?? MODE_TABS[0];
+
+  const openDemo = () => {
+    setMobileMenu(false);
+    setFormErr('');
+    setSent(false);
+    setDemoOpen(true);
+  };
+
+  const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    if (!fullName.trim() || !company.trim()) {
+      setFormErr('Please enter your name and courier company.');
+      return;
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
+      setFormErr('Please enter a valid work email address.');
+      return;
+    }
+    setFormErr('');
+    setSent(true);
+  };
+
+  return (
+    <div className="drime-scope min-h-screen overflow-x-clip bg-white text-[#061b12]">
+      {/* 1. CLEAN WHITE 3-ZONE NAVBAR (Matching Drime header) */}
+      <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-[#eef2ef]">
+        <div className="mx-auto flex h-[64px] sm:h-[66px] max-w-[1380px] items-center justify-between gap-4 sm:gap-8 px-4 sm:px-8">
+          <a
+            href="#drime-top"
+            className="inline-flex items-center gap-2 text-[19px] sm:text-[20px] font-bold tracking-[-0.035em] text-[#061b12] whitespace-nowrap shrink-0"
+            style={{fontFamily: '"Cabinet Grotesk", "Schibsted Grotesk", sans-serif'}}
+          >
+            <DrimeCloverMark className="h-5.5 w-5.5 sm:h-6 sm:w-6 text-[#061b12]" />
+            Mandoob
+          </a>
+
+          <nav
+            aria-label="Primary navigation"
+            className="hidden md:flex items-center gap-7 text-[13.5px] font-medium text-[#24382d]"
+          >
+            {NAV_LINKS.map((link) => (
+              <a
+                key={link.label}
+                href={link.href}
+                className="hover:text-[#15803d] transition-colors whitespace-nowrap shrink-0"
+              >
+                {link.label}
+              </a>
+            ))}
+          </nav>
+
+          <div className="flex items-center gap-3 sm:gap-4 shrink-0">
+            <button
+              type="button"
+              onClick={openDemo}
+              className="hidden sm:inline-flex text-[13.5px] font-medium text-[#061b12] hover:text-[#15803d] transition-colors whitespace-nowrap cursor-pointer"
+            >
+              Log in
+            </button>
+            <button
+              type="button"
+              onClick={openDemo}
+              className="hidden sm:inline-flex items-center justify-center rounded-lg bg-[#3be057] px-4 py-2 text-[13px] font-semibold text-[#032417] hover:bg-[#2ed14b] transition-colors whitespace-nowrap cursor-pointer"
+            >
+              Get started for free
+            </button>
+            <button
+              type="button"
+              onClick={() => setMobileMenu((v) => !v)}
+              aria-label={mobileMenu ? 'Close menu' : 'Open menu'}
+              aria-expanded={mobileMenu}
+              className="inline-flex md:hidden h-10 w-10 items-center justify-center rounded-lg border border-[#d9e4dc] text-[#061b12] cursor-pointer"
+            >
+              {mobileMenu ? <X className="h-4.5 w-4.5" /> : <Menu className="h-4.5 w-4.5" />}
+            </button>
+          </div>
+        </div>
+
+        <div className="md:hidden accordion-panel bg-white" data-open={mobileMenu}>
+          <div className="accordion-inner">
+            <nav className="flex flex-col gap-1 border-t border-[#e6ede8] px-4 py-4 text-sm font-medium text-[#061b12]">
+              {NAV_LINKS.map((link) => (
+                <a
+                  key={link.label}
+                  href={link.href}
+                  onClick={() => setMobileMenu(false)}
+                  className="flex min-h-[42px] items-center rounded-lg px-2 hover:bg-[#f2f9f4] hover:text-[#15803d]"
+                >
+                  {link.label}
+                </a>
+              ))}
+              <button
+                type="button"
+                onClick={openDemo}
+                className="mt-2 w-full min-h-[44px] rounded-lg bg-[#3be057] py-2.5 text-sm font-semibold text-[#032417] cursor-pointer"
+              >
+                Get started for free
+              </button>
+            </nav>
+          </div>
+        </div>
+      </header>
+
+      <main id="drime-top">
+        {/* 2. DARK FOREST ROUNDED HERO FRAME */}
+        <section className="px-2.5 sm:px-6 pt-2.5 sm:pt-4 anim-reveal">
+          <div className="drime-hero-glow mx-auto max-w-[1400px] rounded-[20px] sm:rounded-[30px] pt-10 sm:pt-16 pb-8 sm:pb-14 px-3.5 sm:px-8 text-center text-white overflow-hidden">
+            {/* Announcement Pill matching Drime's crisp white capsule */}
+            <a
+              href="#drime-solutions"
+              className="inline-flex max-w-full items-center gap-1.5 sm:gap-2 rounded-full bg-white py-1 pl-1 pr-3 text-[11px] sm:text-[11.5px] font-medium text-[#061b12] shadow-sm hover:bg-[#f2fff4] transition-colors"
+            >
+              <span className="shrink-0 rounded-full bg-[#e3ff78] px-2 py-0.5 text-[10px] sm:text-[10.5px] font-bold text-[#032417]">
+                New
+              </span>
+              <span className="truncate font-semibold">Mandoob Dispatch 2.0: Live COD &amp; Hub Scan</span>
+              <ArrowRight className="h-3 w-3 shrink-0 text-[#41574b]" aria-hidden="true" />
+            </a>
+
+            <p className="mt-4 sm:mt-5 text-[11px] sm:text-[11.5px] font-medium text-[#9ec0af]">
+              White-label courier platform · Multi-hub &amp; express fleets
+            </p>
+
+            <h1 className="drime-display mx-auto mt-3 max-w-3xl text-[clamp(2.2rem,8.4vw,4.35rem)] font-medium text-white">
+              Dispatch every order,
+              <br />
+              Simplify your fleet
+            </h1>
+
+            <p className="mx-auto mt-4 max-w-[540px] text-[14.5px] sm:text-[15px] leading-[1.6] text-[#b9d2c5]">
+              Mandoob brings your office team, drivers, sorting hubs, merchant clients, COD wallets, and branded customer tracking together in one platform.
+            </p>
+
+            <div className="mt-6 sm:mt-7 flex items-center justify-center">
+              <button
+                type="button"
+                onClick={openDemo}
+                className="inline-flex min-h-[46px] items-center gap-2 rounded-lg bg-[#3be057] px-6 py-3 text-[14px] font-semibold text-[#032417] hover:bg-[#52ee6b] transition-colors shadow-[0_14px_34px_-10px_rgba(59,224,87,0.55)] cursor-pointer hover-lift"
+              >
+                Try for free <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              </button>
+            </div>
+
+            <DrimeHeroCollage />
+          </div>
+        </section>
+
+        {/* 3. MODE SWITCHER + CHARTREUSE LIME FEATURE CARD */}
+        <section id="drime-solutions" className="mx-auto max-w-[1120px] px-4 sm:px-8 pt-16 sm:pt-28 pb-12 sm:pb-16 scroll-mt-16">
+          <ScrollReveal className="text-center">
+            <p className="text-[11px] font-semibold tracking-[0.06em] text-[#5c7266]">
+              For courier companies · For 3PL fleets
+            </p>
+            <h2 className="drime-display mt-2.5 text-[clamp(1.85rem,5.5vw,3rem)] text-[#061b12]">
+              Do more than track with Mandoob
+            </h2>
+
+            {/* Dark capsule 4-tab switcher matching Drime screenshot (mobile-safe fit) */}
+            <div className="mt-6 sm:mt-7 inline-flex max-w-full flex-wrap justify-center items-center gap-1 rounded-xl bg-[#042417] p-1.5 shadow-sm">
+              {MODE_TABS.map((tab) => {
+                const isActive = activeMode === tab.key;
+                return (
+                  <button
+                    key={tab.key}
+                    type="button"
+                    onClick={() => setActiveMode(tab.key)}
+                    className={`min-h-[38px] rounded-lg px-3 sm:px-5 py-1.5 sm:py-2 text-[12px] sm:text-[12.5px] font-semibold transition-all cursor-pointer whitespace-nowrap ${
+                      isActive
+                        ? 'bg-white text-[#042417] shadow-xs'
+                        : 'text-[#c3ded0] hover:text-white'
+                    }`}
+                  >
+                    {tab.label}
+                  </button>
+                );
+              })}
+            </div>
+          </ScrollReveal>
+
+          {/* Large Chartreuse Lime Feature Banner */}
+          <ScrollReveal delay={80} className="mt-7 sm:mt-8 rounded-[22px] sm:rounded-[24px] bg-[#dcff73] p-5 sm:p-10 grid gap-7 sm:gap-8 lg:grid-cols-12 items-center">
+            <div key={currentTab.key} className="tab-pane-anim lg:col-span-5 text-left py-1 sm:py-4">
+              <h3 className="drime-display text-[clamp(1.7rem,4.5vw,2.35rem)] text-[#061b12]">
+                {currentTab.heading}
+              </h3>
+              <p className="mt-3 text-[14px] sm:text-[14.5px] leading-[1.6] text-[#284031]">
+                {currentTab.body}
+              </p>
+              <button
+                type="button"
+                onClick={openDemo}
+                className="mt-5 sm:mt-6 inline-flex min-h-[42px] items-center justify-center rounded-lg bg-[#3be057] px-5 py-2.5 text-[13px] font-semibold text-[#032417] hover:bg-[#2ed14b] transition-colors cursor-pointer"
+              >
+                {currentTab.cta}
+              </button>
+            </div>
+            <div className="lg:col-span-7">
+              <DrimeLimeFeatureArt tab={activeMode} />
+            </div>
+          </ScrollReveal>
+        </section>
+
+        {/* 4. THREE ALTERNATING SPLIT ACCORDION + PHOTO/UI ROWS */}
+        <section className="mx-auto max-w-[1120px] px-4 sm:px-8 py-10 sm:py-20 space-y-16 sm:space-y-32">
+          {/* Row 1: Text Left · Visual Right */}
+          <ScrollReveal className="grid gap-8 sm:gap-10 lg:grid-cols-12 items-center">
+            <div className="lg:col-span-5 text-left">
+              <h2 className="drime-display text-[clamp(1.85rem,5vw,2.75rem)] text-[#061b12]">
+                One workspace for everything
+              </h2>
+              <p className="mt-3 text-[14px] sm:text-[14.5px] leading-[1.6] text-[#52665c]">
+                Bring dispatch boards, rider routes, and merchant portals together so your fleet moves faster.
+              </p>
+              <AccordionRow
+                items={ROW_ONE_ITEMS}
+                activeIdx={rowOneIdx}
+                onSelect={setRowOneIdx}
+                onLearnMore={openDemo}
+              />
+            </div>
+            <div className="lg:col-span-7">
+              <DrimeWorkspacePhotoCard />
+            </div>
+          </ScrollReveal>
+
+          {/* Row 2: Visual Left · Text Right */}
+          <ScrollReveal className="grid gap-8 sm:gap-10 lg:grid-cols-12 items-center">
+            <div className="lg:col-span-7 order-2 lg:order-1">
+              <DrimeSafetyVisualCard />
+            </div>
+            <div className="lg:col-span-5 order-1 lg:order-2 text-left">
+              <h2 className="drime-display text-[clamp(1.85rem,5vw,2.75rem)] text-[#061b12]">
+                Keep every parcel safe and within reach
+              </h2>
+              <p className="mt-3 text-[14px] sm:text-[14.5px] leading-[1.6] text-[#52665c]">
+                Every order scanned, photographed, and matched against collected cash across every shift.
+              </p>
+              <AccordionRow
+                items={ROW_TWO_ITEMS}
+                activeIdx={rowTwoIdx}
+                onSelect={setRowTwoIdx}
+                onLearnMore={openDemo}
+              />
+            </div>
+          </ScrollReveal>
+
+          {/* Row 3: Text Left · Tracking Link Photo Right */}
+          <ScrollReveal className="grid gap-8 sm:gap-10 lg:grid-cols-12 items-center">
+            <div className="lg:col-span-5 text-left">
+              <h2 className="drime-display text-[clamp(1.85rem,5vw,2.75rem)] text-[#061b12]">
+                Share and stay in sync
+              </h2>
+              <p className="mt-3 text-[14px] sm:text-[14.5px] leading-[1.6] text-[#52665c]">
+                Send branded tracking links, automate customer alerts, and keep every branch aligned.
+              </p>
+              <AccordionRow
+                items={ROW_THREE_ITEMS}
+                activeIdx={rowThreeIdx}
+                onSelect={setRowThreeIdx}
+                onLearnMore={openDemo}
+              />
+            </div>
+            <div className="lg:col-span-7">
+              <DrimeShareLinkPhotoCard />
+            </div>
+          </ScrollReveal>
+        </section>
+
+        {/* 5. 6-CARD FEATURE GRID (Borderless spacious Drime style) */}
+        <section id="drime-features" className="mx-auto max-w-[1120px] px-4 sm:px-8 py-16 sm:py-28 scroll-mt-16">
+          <ScrollReveal className="text-center max-w-2xl mx-auto">
+            <h2 className="drime-display text-[clamp(1.95rem,5.4vw,3.15rem)] text-[#061b12]">
+              6 ways Mandoob improves your courier experience
+            </h2>
+            <p className="mt-3.5 text-[14px] sm:text-[14.5px] text-[#566b60]">
+              Built for busy dispatch floors. Clear cash control. Zero clutter.
+            </p>
+            <div className="mt-6">
+              <button
+                type="button"
+                onClick={openDemo}
+                className="inline-flex min-h-[44px] items-center justify-center rounded-lg bg-[#3be057] px-6 py-2.5 text-[13.5px] font-semibold text-[#032417] hover:bg-[#2ed14b] transition-colors cursor-pointer"
+              >
+                Try for free
+              </button>
+            </div>
+          </ScrollReveal>
+
+          <div className="mt-12 sm:mt-16 grid gap-x-10 gap-y-10 sm:gap-y-14 sm:grid-cols-2 lg:grid-cols-3 text-left">
+            {SIX_FEATURES.map((feat, idx) => {
+              const Icon = feat.icon;
+              return (
+                <ScrollReveal key={feat.title} delay={idx * 45} className="flex flex-col">
+                  <span className={`mb-4 sm:mb-5 flex h-12 w-12 items-center justify-center rounded-2xl ${feat.tileClass}`}>
+                    <Icon className="h-5.5 w-5.5" aria-hidden="true" />
+                  </span>
+                  <h3 className="text-[17px] font-bold tracking-[-0.015em] text-[#061b12]">
+                    {feat.title}
+                  </h3>
+                  <p className="mt-2.5 text-[13.5px] leading-[1.6] text-[#566b60] flex-1">
+                    {feat.desc}
+                  </p>
+                  <button
+                    type="button"
+                    onClick={openDemo}
+                    className="mt-4 inline-flex min-h-[36px] items-center gap-1 text-[12.5px] font-semibold text-[#15803d] hover:text-[#042417] transition-colors w-fit cursor-pointer"
+                  >
+                    {feat.link} <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
+                  </button>
+                </ScrollReveal>
+              );
+            })}
+          </div>
+        </section>
+
+        {/* 6. THREE PASTEL TESTIMONIAL CARDS (Mint, Blush Lavender, Electric Lime) */}
+        <section className="mx-auto max-w-[1120px] px-4 sm:px-8 py-12 sm:py-20">
+          <ScrollReveal>
+            <h2 className="drime-display text-center text-[clamp(1.9rem,5vw,2.9rem)] text-[#061b12]">
+              People are switching to Mandoob
+            </h2>
+          </ScrollReveal>
+
+          <div className="mt-10 sm:mt-12 grid gap-5 sm:gap-6 md:grid-cols-3 items-stretch">
+            {TESTIMONIALS.map((t, idx) => (
+              <ScrollReveal key={t.handle} delay={idx * 70} className="flex">
+                <article
+                  className={`${t.cardClass} hover-lift w-full rounded-[22px] p-6 sm:p-8 flex flex-col justify-between min-h-[250px] sm:min-h-[290px] text-left`}
+                >
+                  <div>
+                    <img
+                      src={t.avatar}
+                      alt={`${t.handle} portrait`}
+                      referrerPolicy="no-referrer"
+                      className="h-12 w-12 rounded-full object-cover ring-2 ring-white/90 mb-5 shadow-xs"
+                    />
+                    <blockquote className="text-[17px] sm:text-[18px] font-semibold leading-[1.35] tracking-[-0.02em] text-[#061b12]">
+                      {t.quote}
+                    </blockquote>
+                  </div>
+
+                  <div className="mt-7 pt-4 border-t border-black/8">
+                    <p className="text-[13px] font-bold text-[#061b12]">{t.handle}</p>
+                    <p className="text-[11.5px] text-[#3c5045]">{t.role}</p>
+                  </div>
+                </article>
+              </ScrollReveal>
+            ))}
+          </div>
+          <p className="mt-4 text-center text-[11px] text-[#6d7f76]">
+            Illustrative placeholder testimonials — replace with verified courier client quotes.
+          </p>
+        </section>
+
+        {/* 7. SOFT MINT-AQUA ROUNDED INTEGRATION BAND */}
+        <section id="drime-integrations" className="mx-auto max-w-[1120px] px-4 sm:px-8 pt-8 pb-16 sm:pb-24 scroll-mt-16">
+          <ScrollReveal className="rounded-[24px] sm:rounded-[28px] bg-[#c8f7ec] px-5 py-12 sm:px-14 sm:py-16 text-center">
+            <p className="text-[11px] font-semibold tracking-[0.06em] text-[#176550]">
+              Connected ecosystem
+            </p>
+            <h2 className="drime-display mt-2.5 text-[clamp(1.75rem,4.8vw,2.75rem)] text-[#061b12]">
+              Connect Mandoob with your store &amp; tools
+            </h2>
+            <p className="mx-auto mt-3 max-w-xl text-[13.5px] sm:text-[14px] leading-[1.6] text-[#265649]">
+              Sync e-commerce orders, automate customer WhatsApp messages, route efficiently, and export clean COD ledgers without switching tabs.
+            </p>
+
+            <div className="mt-9 sm:mt-10 grid gap-4 md:grid-cols-2 text-left">
+              {INTEGRATIONS.map((item, idx) => {
+                const Icon = item.icon;
+                const isOpen = openIntegration === idx;
+                return (
+                  <div
+                    key={item.title}
+                    className="rounded-2xl bg-white/88 backdrop-blur-xs border border-white px-4 sm:px-5 py-4 shadow-[0_8px_22px_-16px_rgba(4,36,23,0.18)]"
+                  >
+                    <button
+                      type="button"
+                      onClick={() => setOpenIntegration(isOpen ? null : idx)}
+                      aria-expanded={isOpen}
+                      className="flex w-full items-center justify-between gap-3 sm:gap-4 text-left cursor-pointer"
+                    >
+                      <div className="flex items-start gap-3 sm:gap-3.5">
+                        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#e3faf4] text-[#0f766e]">
+                          <Icon className="h-5 w-5" aria-hidden="true" />
+                        </span>
+                        <div>
+                          <h3 className="text-[14.5px] sm:text-[15px] font-bold text-[#061b12]">{item.title}</h3>
+                          <p className="mt-0.5 text-[12.5px] leading-[1.5] text-[#456358]">{item.desc}</p>
+                        </div>
+                      </div>
+                      <span
+                        className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#e3faf4] text-[#061b12] transition-all duration-300 ${
+                          isOpen ? 'rotate-45 bg-[#3be057]' : ''
+                        }`}
+                      >
+                        <Plus className="h-4 w-4" aria-hidden="true" />
+                      </span>
+                    </button>
+                    <div className="accordion-panel" data-open={isOpen}>
+                      <div className="accordion-inner">
+                        <p className="mt-3 pt-3 border-t border-[#d8efe8] text-[12.5px] leading-[1.6] text-[#285042]">
+                          {item.detail}
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </ScrollReveal>
+        </section>
+
+        {/* 8. CLEAN 3-TIER PRICING SECTION (Matching Option 01 business data) */}
+        <section id="drime-pricing" className="mx-auto max-w-[1120px] px-4 sm:px-8 pb-20 sm:pb-28 scroll-mt-16">
+          <ScrollReveal className="text-center max-w-xl mx-auto mb-10 sm:mb-12">
+            <p className="text-[11px] font-semibold tracking-[0.06em] text-[#5c7266]">
+              Transparent plans
+            </p>
+            <h2 className="drime-display mt-2 text-[clamp(1.85rem,5vw,2.75rem)] text-[#061b12]">
+              Simple pricing that scales with volume
+            </h2>
+            <p className="mt-2.5 text-[13.5px] text-[#566b60]">
+              Illustrative volume-based tiers — confirm final plan numbers with your client.
+            </p>
+          </ScrollReveal>
+
+          <div className="grid gap-5 sm:gap-6 md:grid-cols-3 items-stretch text-left">
+            {PRICING_TIERS.map((tier, idx) => (
+              <ScrollReveal key={tier.name} delay={idx * 60} className="flex">
+                <div
+                  className={`hover-lift w-full rounded-[22px] p-6 sm:p-7 flex flex-col justify-between ${
+                    tier.featured
+                      ? 'bg-[#dcff73] border border-[#b9eb4f] shadow-[0_18px_40px_-22px_rgba(4,36,23,0.28)]'
+                      : 'bg-[#f6faf7] border border-[#e3ece5]'
+                  }`}
+                >
+                  <div>
+                    <h3 className="text-[15px] font-bold text-[#061b12]">{tier.name}</h3>
+                    <p className="drime-display mt-2 text-[42px] leading-none tabular-nums text-[#061b12]">
+                      {tier.price}
+                    </p>
+                    <p className="mt-2 text-xs text-[#4b6055]">{tier.note}</p>
+                    <ul className="mt-6 pt-5 border-t border-black/10 space-y-2.5 text-[13px] text-[#284032]">
+                      {tier.items.map((item) => (
+                        <li key={item} className="flex items-start gap-2">
+                          <Check className="h-4 w-4 text-[#15803d] shrink-0 mt-0.5" aria-hidden="true" />
+                          <span>{item}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={openDemo}
+                    className={`mt-8 w-full min-h-[44px] rounded-lg py-2.5 text-[13px] font-semibold transition-colors cursor-pointer ${
+                      tier.featured
+                        ? 'bg-[#042417] text-[#dfff70] hover:bg-[#0b3826]'
+                        : 'bg-white border border-[#d6e2d9] text-[#061b12] hover:bg-[#edf5ef]'
+                    }`}
+                  >
+                    {tier.cta}
+                  </button>
+                </div>
+              </ScrollReveal>
+            ))}
+          </div>
+        </section>
+
+        {/* 9. DARK FOREST CTA + 2-COL FAQ FLOWING INTO ACID-LIME 6-COLUMN FOOTER */}
+        <div id="drime-cta" className="drime-cta-lime-footer rounded-t-[24px] sm:rounded-t-[38px] text-white overflow-hidden scroll-mt-10">
+          {/* Bottom CTA */}
+          <ScrollReveal className="mx-auto max-w-3xl px-5 sm:px-6 pt-20 pb-16 sm:pt-32 sm:pb-24 text-center">
+            <h2 className="drime-display text-[clamp(2.1rem,6.5vw,3.65rem)] text-white">
+              Stop losing time and start delivering faster
+            </h2>
+            <p className="mx-auto mt-4 max-w-md text-[14.5px] sm:text-[15px] leading-[1.6] text-[#b8d4c6]">
+              Book a guided sandbox and see how Mandoob brings dispatch, sorting hubs, COD cash, and live tracking into one place.
+            </p>
+            <div className="mt-7 sm:mt-8">
+              <button
+                type="button"
+                onClick={openDemo}
+                className="inline-flex min-h-[46px] items-center justify-center rounded-lg bg-[#3be057] px-7 py-3 text-[14px] font-semibold text-[#032417] hover:bg-[#52ee6b] transition-colors shadow-[0_14px_30px_-10px_rgba(59,224,87,0.55)] cursor-pointer hover-lift"
+              >
+                Try Mandoob for free
+              </button>
+            </div>
+          </ScrollReveal>
+
+          {/* 2-Column Dark Translucent FAQ Accordion */}
+          <section id="drime-faq" className="mx-auto max-w-[1120px] px-4 sm:px-8 pb-24 sm:pb-36 scroll-mt-16 text-left">
+            <ScrollReveal>
+              <span className="inline-flex items-center rounded-full bg-[#3be057] px-3 py-1 text-[11px] font-bold text-[#032417]">
+                Built for courier companies &amp; 3PL fleets
+              </span>
+              <h2 className="drime-display mt-4 text-[clamp(1.85rem,5vw,2.85rem)] text-white">
+                Find the answers that you need
+              </h2>
+              <p className="mt-2 text-[14px] text-[#a7c6b6]">
+                Clear answers for operations leads, hub managers, and fleet owners.
+              </p>
+            </ScrollReveal>
+
+            <div className="mt-9 sm:mt-10 grid gap-3.5 md:grid-cols-2 items-start">
+              {[FAQ_LEFT, FAQ_RIGHT].map((col, colIdx) => (
+                <div key={colIdx} className="space-y-3.5">
+                  {col.map((item, idx) => {
+                    const id = `${colIdx === 0 ? 'L' : 'R'}-${idx}`;
+                    const isOpen = openFaq === id;
+                    return (
+                      <div
+                        key={id}
+                        className="rounded-xl border border-white/12 bg-[#083020]/75 backdrop-blur-xs overflow-hidden"
+                      >
+                        <button
+                          type="button"
+                          onClick={() => setOpenFaq(isOpen ? '' : id)}
+                          aria-expanded={isOpen}
+                          className="flex min-h-[52px] w-full items-center justify-between gap-4 px-4 sm:px-5 py-3.5 sm:py-4 text-left cursor-pointer"
+                        >
+                          <span className="text-[13.5px] font-semibold text-white">{item.q}</span>
+                          <ChevronDown
+                            className={`h-4 w-4 shrink-0 text-[#9dc2b0] transition-transform duration-300 ${
+                              isOpen ? 'rotate-180 text-[#3be057]' : ''
+                            }`}
+                            aria-hidden="true"
+                          />
+                        </button>
+                        <div className="accordion-panel" data-open={isOpen}>
+                          <div className="accordion-inner">
+                            <p className="px-4 sm:px-5 pb-4 text-[13px] leading-[1.6] text-[#bfd9cb]">
+                              {item.a}
+                            </p>
+                          </div>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              ))}
+            </div>
+          </section>
+
+          {/* 10. ACID CHARTREUSE LIME 6-COLUMN FOOTER */}
+          <footer className="mx-auto max-w-[1260px] px-5 sm:px-10 pt-10 pb-24 sm:pb-24 text-[#062417] text-left">
+            <div className="mb-10 flex items-center justify-between flex-wrap gap-4">
+              <div className="flex flex-col gap-2">
+                <DrimeCloverMark className="h-9 w-9 text-[#062417]" />
+                <p className="text-[12px] font-medium text-[#1e462d]">
+                  The complete courier platform for your fleet.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={openDemo}
+                className="inline-flex min-h-[42px] items-center gap-1.5 rounded-lg bg-[#062417] px-4 py-2 text-[12.5px] font-semibold text-[#dfff70] hover:bg-[#0c3926] transition-colors cursor-pointer"
+              >
+                Book a demo <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+              </button>
+            </div>
+
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-7 sm:gap-8 text-[12px]">
+              {FOOTER_COLUMNS.map((col) => (
+                <div key={col.title}>
+                  <h3 className="font-bold text-[#041f14] mb-3">{col.title}</h3>
+                  <ul className="space-y-2 text-[#1d452c]">
+                    {col.links.map((label) => (
+                      <li key={label}>
+                        <button
+                          type="button"
+                          onClick={openDemo}
+                          className="hover:text-[#041f14] hover:underline transition-colors text-left cursor-pointer"
+                        >
+                          {label}
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ))}
+            </div>
+
+            <div className="mt-12 sm:mt-14 pt-6 border-t border-[#062417]/12 flex flex-wrap items-center justify-between gap-4 text-[11px] font-medium text-[#1e462d]">
+              <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
+                <span>Terms of Service</span>
+                <span>Privacy Policy</span>
+                <span>Security</span>
+                <span>Cookie Policy</span>
+                <span>SLA Notice</span>
+              </div>
+              <div className="flex items-center gap-4">
+                <span>© 2026 Mandoob</span>
+                <button
+                  type="button"
+                  onClick={() => setLang((prev) => (prev === 'English' ? 'العربية' : 'English'))}
+                  className="inline-flex min-h-[34px] items-center gap-1.5 rounded-full border border-[#062417]/20 bg-white/35 px-3 py-1 text-[11px] font-semibold text-[#062417] hover:bg-white/60 transition-colors cursor-pointer"
+                >
+                  <Globe className="h-3 w-3" aria-hidden="true" />
+                  <span>{lang}</span>
+                </button>
+              </div>
+            </div>
+          </footer>
+        </div>
+      </main>
+
+      {/* Demo Booking Modal */}
+      {demoOpen ? (
+        <div
+          className="modal-backdrop-anim fixed inset-0 z-50 flex items-center justify-center bg-[#022417]/65 backdrop-blur-xs p-4"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="drime-demo-title"
+        >
+          <div className="modal-card-anim relative w-full max-w-md rounded-2xl bg-white p-6 sm:p-8 shadow-2xl border border-[#e3ebe5] text-left">
+            <button
+              type="button"
+              onClick={() => setDemoOpen(false)}
+              aria-label="Close demo dialog"
+              className="absolute right-4 top-4 rounded-lg p-2 text-[#61756a] hover:bg-[#edf5ef] hover:text-[#061b12] cursor-pointer"
+            >
+              <X className="h-4 w-4" />
+            </button>
+
+            {sent ? (
+              <div className="py-6 text-center">
+                <span className="mx-auto mb-3 flex h-11 w-11 items-center justify-center rounded-full bg-[#dcffe3] text-[#15803d]">
+                  <Check className="h-5 w-5" />
+                </span>
+                <h3 id="drime-demo-title" className="drime-display text-2xl text-[#061b12]">
+                  Sandbox request received
+                </h3>
+                <p className="mt-2 text-sm text-[#4e6358]">
+                  Thanks {fullName}. In the live site, {company} would receive setup details at {email}.
+                </p>
+                <button
+                  type="button"
+                  onClick={() => setDemoOpen(false)}
+                  className="mt-6 min-h-[44px] rounded-lg bg-[#3be057] px-6 py-2.5 text-sm font-semibold text-[#032417] cursor-pointer"
+                >
+                  Done
+                </button>
+              </div>
+            ) : (
+              <form onSubmit={handleSubmit} noValidate>
+                <div className="flex items-center gap-2 text-[#15803d] text-xs font-semibold mb-1.5">
+                  <Building2 className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>Guided Fleet Demo</span>
+                </div>
+                <h3 id="drime-demo-title" className="drime-display text-2xl text-[#061b12]">
+                  Try Mandoob for your fleet
+                </h3>
+                <p className="mt-1.5 text-xs text-[#54695e]">
+                  Explore live dispatch, driver apps, multi-hub sorting, and COD settlement.
+                </p>
+
+                <div className="mt-5 space-y-3.5">
+                  <div className="grid gap-3 sm:grid-cols-2">
+                    <div>
+                      <label htmlFor="dr-name" className="block text-xs font-semibold text-[#061b12] mb-1">
+                        Full name
+                      </label>
+                      <input
+                        id="dr-name"
+                        type="text"
+                        value={fullName}
+                        onChange={(e) => setFullName(e.target.value)}
+                        placeholder="Tariq Al-Harbi"
+                        className="w-full min-h-[42px] rounded-lg border border-[#d7e2da] bg-[#f7faf8] px-3 py-2 text-sm text-[#061b12] focus:border-[#35d64f] focus:outline-none"
+                      />
+                    </div>
+                    <div>
+                      <label htmlFor="dr-company" className="block text-xs font-semibold text-[#061b12] mb-1">
+                        Company
+                      </label>
+                      <input
+                        id="dr-company"
+                        type="text"
+                        value={company}
+                        onChange={(e) => setCompany(e.target.value)}
+                        placeholder="SwiftLine Express"
+                        className="w-full min-h-[42px] rounded-lg border border-[#d7e2da] bg-[#f7faf8] px-3 py-2 text-sm text-[#061b12] focus:border-[#35d64f] focus:outline-none"
+                      />
+                    </div>
+                  </div>
+                  <div>
+                    <label htmlFor="dr-email" className="block text-xs font-semibold text-[#061b12] mb-1">
+                      Work email
+                    </label>
+                    <input
+                      id="dr-email"
+                      type="email"
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                      placeholder="ops@company.com"
+                      className="w-full min-h-[42px] rounded-lg border border-[#d7e2da] bg-[#f7faf8] px-3 py-2 text-sm text-[#061b12] focus:border-[#35d64f] focus:outline-none"
+                    />
+                  </div>
+                  <div>
+                    <label htmlFor="dr-fleet" className="block text-xs font-semibold text-[#061b12] mb-1">
+                      Active drivers
+                    </label>
+                    <select
+                      id="dr-fleet"
+                      value={fleet}
+                      onChange={(e) => setFleet(e.target.value)}
+                      className="w-full min-h-[42px] rounded-lg border border-[#d7e2da] bg-[#f7faf8] px-3 py-2 text-sm text-[#061b12] focus:border-[#35d64f] focus:outline-none"
+                    >
+                      <option value="Under 15 drivers">Under 15 drivers</option>
+                      <option value="15–50 drivers">15–50 drivers</option>
+                      <option value="51–200 drivers">51–200 drivers</option>
+                      <option value="200+ drivers">200+ drivers</option>
+                    </select>
+                  </div>
+                  {formErr ? <p className="text-xs font-medium text-red-700" role="alert">{formErr}</p> : null}
+                  <button
+                    type="submit"
+                    className="w-full min-h-[46px] rounded-lg bg-[#3be057] py-2.5 text-sm font-semibold text-[#032417] hover:bg-[#2ed14b] transition-colors cursor-pointer"
+                  >
+                    Schedule Walkthrough
+                  </button>
+                </div>
+              </form>
+            )}
+          </div>
+        </div>
+      ) : null}
+    </div>
+  );
+}

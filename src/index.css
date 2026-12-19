@@ -1,0 +1,308 @@
+@import "tailwindcss";
+
+/*
+  To swap in the exact commercial licensed fonts (STK Bureau Serif / Sans):
+  1. Upload your licensed .woff2 files to /public/fonts/
+  2. Uncomment the @font-face blocks below and put "STK Bureau Serif" / "STK Bureau Sans" first in @theme.
+*/
+/*
+@font-face {
+  font-family: "STK Bureau Serif";
+  src: url("/fonts/STKBureauSerif-Book.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: "STK Bureau Sans";
+  src: url("/fonts/STKBureauSans-Regular.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+*/
+
+@theme {
+  --font-serif-display: "IBM Plex Serif", ui-serif, Georgia, serif;
+  --font-display: "Geist", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Geist", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "Geist Mono", ui-monospace, SFMono-Regular, monospace;
+
+  --color-canvas: #ffffff;
+  --color-surface: #ffffff;
+  --color-sand: #f7f5f0;
+  --color-sand-soft: #f8f6f2;
+  --color-sand-deep: #ece9e1;
+  --color-ink: #161513;
+  --color-ink-muted: #605c56;
+  --color-ink-subtle: #878178;
+  --color-rule: #e7e3da;
+  --color-flame: #f25533;
+  --color-flame-deep: #e23e20;
+  --color-flame-hover: #d84323;
+  --color-flame-soft: #fdece8;
+  --color-forest: #0f764a;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    font-family: var(--font-sans);
+    background-color: var(--color-canvas);
+    color: var(--color-ink);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  .font-editorial {
+    font-family: var(--font-serif-display);
+    font-weight: 400;
+    letter-spacing: -0.022em;
+    line-height: 1.06;
+    text-wrap: balance;
+  }
+}
+
+/* Smooth compositor-only floating animations */
+@keyframes floatSlow {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-5px); }
+}
+
+@keyframes floatAlt {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(4px); }
+}
+
+@keyframes fadeSlideUp {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0px);
+  }
+}
+
+.anim-float-a {
+  animation: floatSlow 6.5s ease-in-out infinite;
+}
+
+.anim-float-b {
+  animation: floatAlt 7.5s ease-in-out infinite;
+}
+
+.anim-reveal {
+  animation: fadeSlideUp 0.65s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* Crisp white cards bridging across the orange band */
+.orange-bridge-card {
+  background: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  box-shadow:
+    0 22px 46px -20px rgba(130, 26, 8, 0.22),
+    0 1px 4px rgba(23, 22, 20, 0.04);
+}
+
+/* Smooth full-height orange -> coral -> peach -> white wash behind the 4 platform cards */
+.nexus-fade-bg {
+  background: linear-gradient(
+    180deg,
+    #f25533 0%,
+    #f3603e 42%,
+    #f89677 69%,
+    #fce0d6 86%,
+    #ffffff 100%
+  );
+}
+
+/* Seamless white → blush → coral → warm apricot/vermilion diagonal sunset matching zoomed screenshot */
+.sunset-footer-bg {
+  background:
+    radial-gradient(ellipse 68% 48% at 90% 42%, rgba(255, 168, 114, 0.58) 0%, transparent 64%),
+    radial-gradient(ellipse 64% 46% at 14% 58%, rgba(242, 85, 51, 0.62) 0%, transparent 65%),
+    linear-gradient(
+      180deg,
+      #ffffff 0%,
+      #fdf6f3 6%,
+      #f9dbd0 17%,
+      #f6a791 30%,
+      #f37655 44%,
+      #f25533 64%,
+      #e64522 88%,
+      #da3b1a 100%
+    );
+}
+
+/* =====================================================================
+   OPTION 02 — DRIME.CLOUD INSPIRED DESIGN (Strictly scoped to .drime-scope)
+   Exact official fonts: Cabinet Grotesk (display) + Schibsted Grotesk (body)
+   ===================================================================== */
+.drime-scope {
+  font-family: "Schibsted Grotesk", ui-sans-serif, system-ui, sans-serif;
+  background-color: #ffffff;
+  color: #061b12;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.drime-display {
+  font-family: "Cabinet Grotesk", "Schibsted Grotesk", ui-sans-serif, sans-serif;
+  font-weight: 500;
+  letter-spacing: -0.025em;
+  line-height: 1.05;
+  text-wrap: balance;
+}
+
+.drime-hero-glow {
+  background:
+    radial-gradient(ellipse 68% 42% at 50% 98%, rgba(56, 214, 92, 0.16) 0%, transparent 72%),
+    radial-gradient(ellipse 46% 34% at 15% 18%, rgba(20, 120, 74, 0.22) 0%, transparent 70%),
+    radial-gradient(ellipse 44% 34% at 88% 22%, rgba(16, 108, 66, 0.2) 0%, transparent 72%),
+    #022417;
+}
+
+.drime-cta-lime-footer {
+  background:
+    radial-gradient(ellipse 52% 28% at 16% 62%, rgba(13, 182, 134, 0.42) 0%, transparent 72%),
+    radial-gradient(ellipse 48% 24% at 82% 58%, rgba(76, 240, 118, 0.36) 0%, transparent 70%),
+    linear-gradient(
+      180deg,
+      #022417 0%,
+      #022417 48%,
+      #073a26 57%,
+      #1b8756 64%,
+      #8de87a 71%,
+      #c6ff75 78%,
+      #b7fa6a 100%
+    );
+}
+
+.drime-card-mint {
+  background: linear-gradient(180deg, #bff5ea 0%, #e7fbf7 100%);
+}
+
+.drime-card-blush {
+  background: linear-gradient(180deg, #f8c8f6 0%, #fdedfc 100%);
+}
+
+.drime-card-lime {
+  background: linear-gradient(180deg, #daff52 0%, #f2ffc2 100%);
+}
+
+/* =====================================================================
+   SHARED SMOOTH MOTION & MICRO-INTERACTION SYSTEM (Compositor-only)
+   ===================================================================== */
+@keyframes panelSettle {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.99);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0px) scale(1);
+  }
+}
+
+@keyframes modalBackdropIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes modalCardIn {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.975);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0px) scale(1);
+  }
+}
+
+.reveal-item {
+  opacity: 0;
+  transform: translateY(18px);
+  transition:
+    opacity 0.62s cubic-bezier(0.16, 1, 0.3, 1),
+    transform 0.62s cubic-bezier(0.16, 1, 0.3, 1);
+  will-change: opacity, transform;
+}
+
+.reveal-item.is-visible {
+  opacity: 1;
+  transform: translateY(0px);
+}
+
+.tab-pane-anim {
+  animation: panelSettle 0.38s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.option-switch-anim {
+  animation: panelSettle 0.45s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.modal-backdrop-anim {
+  animation: modalBackdropIn 0.2s ease-out both;
+}
+
+.modal-card-anim {
+  animation: modalCardIn 0.3s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.accordion-panel {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition:
+    grid-template-rows 0.3s cubic-bezier(0.16, 1, 0.3, 1),
+    opacity 0.25s ease;
+}
+
+.accordion-panel[data-open="true"] {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+
+.accordion-inner {
+  overflow: hidden;
+}
+
+.hover-lift {
+  transition:
+    transform 0.22s cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.hover-lift:hover {
+  transform: translateY(-2px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .anim-float-a,
+  .anim-float-b,
+  .anim-reveal,
+  .tab-pane-anim,
+  .option-switch-anim,
+  .modal-backdrop-anim,
+  .modal-card-anim {
+    animation: none !important;
+  }
+  .reveal-item {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+  .accordion-panel {
+    transition: none !important;
+  }
+  .hover-lift:hover {
+    transform: none !important;
+  }
+  *, *::before, *::after {
+    transition-duration: 0.01ms !important;
+  }
+}
