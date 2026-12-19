@@ -211,15 +211,15 @@ export function DrimeHeroCollage() {
 
             {/* Main workspace grid */}
             <div className="sm:col-span-9 p-3 sm:p-4 space-y-3">
-              <div className="grid grid-cols-3 gap-2 sm:gap-2.5">
+              <div className="grid grid-cols-3 gap-1.5 sm:gap-2.5">
                 {[
                   {label: 'Active Orders', val: '1,248'},
                   {label: 'On-Time SLA', val: '96.8%'},
                   {label: 'Riders Live', val: '142'},
                 ].map((kpi) => (
-                  <div key={kpi.label} className="rounded-xl bg-[#f5faf6] border border-[#e6efe8] p-2 sm:p-2.5">
+                  <div key={kpi.label} className="rounded-xl bg-[#f5faf6] border border-[#e6efe8] p-2 sm:p-2.5 min-w-0">
                     <p className="text-[9px] sm:text-[9.5px] text-[#5e7368] truncate">{kpi.label}</p>
-                    <p className="mt-0.5 text-[14px] sm:text-[18px] font-bold tracking-tight text-[#061b12] tabular-nums">
+                    <p className="mt-0.5 text-[13.5px] sm:text-[18px] font-bold tracking-tight text-[#061b12] tabular-nums">
                       {kpi.val}
                     </p>
                   </div>
@@ -227,7 +227,7 @@ export function DrimeHeroCollage() {
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
-                <div className="sm:col-span-7 relative rounded-xl overflow-hidden border border-[#e4ece6] aspect-[16/10]">
+                <div className="sm:col-span-7 relative rounded-xl overflow-hidden border border-[#e4ece6] aspect-[16/9] sm:aspect-[16/10]">
                   <img
                     src={heroVanImg}
                     alt="Electric courier van outside modern logistics hub"
@@ -242,13 +242,13 @@ export function DrimeHeroCollage() {
                     </span>
                   </div>
                 </div>
-                <div className="sm:col-span-5 rounded-xl bg-[#e3ff78] p-3 flex flex-col justify-between gap-2 text-[#032417]">
-                  <div className="flex items-center justify-between">
+                <div className="sm:col-span-5 rounded-xl bg-[#e3ff78] p-3 flex flex-row sm:flex-col items-center sm:items-stretch justify-between gap-2 text-[#032417]">
+                  <div className="flex items-center gap-1.5 sm:justify-between shrink-0">
                     <span className="text-[10px] font-semibold">White-Label</span>
                     <Truck className="h-3.5 w-3.5" aria-hidden="true" />
                   </div>
-                  <p className="text-[11.5px] sm:text-[12px] font-bold leading-snug">
-                    Your logo on every tracking link &amp; driver app
+                  <p className="text-[11px] sm:text-[12px] font-bold leading-snug text-right sm:text-left">
+                    Your logo on every link &amp; app
                   </p>
                 </div>
               </div>
@@ -409,7 +409,7 @@ export function DrimeLimeFeatureArt({tab}: {tab: 'dispatch' | 'drivers' | 'hubs'
    ===================================================================== */
 export function DrimeWorkspacePhotoCard() {
   return (
-    <div className="relative overflow-hidden rounded-[22px] aspect-[4/3.6] sm:aspect-[4/3.1] bg-[#ebf4ee] hover-lift">
+    <div className="relative overflow-hidden rounded-[22px] aspect-[4/3.4] sm:aspect-[4/3.1] bg-[#ebf4ee] hover-lift">
       <img
         src={hubSortingImg}
         alt="Courier operations team inside modern sorting facility"
@@ -419,7 +419,7 @@ export function DrimeWorkspacePhotoCard() {
       <div className="absolute inset-0 bg-[#022417]/15" />
 
       {/* Centered floating workspace switcher card mirroring Drime Row 1 */}
-      <div className="absolute inset-x-3.5 sm:inset-x-10 lg:inset-x-12 top-1/2 -translate-y-1/2 rounded-2xl bg-white/95 backdrop-blur-md p-3.5 sm:p-4 shadow-[0_24px_60px_-16px_rgba(2,36,23,0.45)] border border-white/80 text-left">
+      <div className="absolute inset-x-3 sm:inset-x-10 lg:inset-x-12 top-1/2 -translate-y-1/2 rounded-2xl bg-white/95 backdrop-blur-md p-3 sm:p-4 shadow-[0_24px_60px_-16px_rgba(2,36,23,0.45)] border border-white/80 text-left">
         <div className="flex items-center gap-2.5 border-b border-[#e8eeea] pb-2.5 sm:pb-3 mb-2.5 sm:mb-3">
           <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#35d64f] text-[#022417]">
             <DrimeCloverMark className="h-4.5 w-4.5" />
@@ -529,7 +529,7 @@ export function DrimeShareLinkPhotoCard() {
   };
 
   return (
-    <div className="relative overflow-hidden rounded-[22px] aspect-[4/4.2] sm:aspect-[4/3.1] bg-[#0a291c] hover-lift">
+    <div className="relative overflow-hidden rounded-[22px] aspect-[4/3.5] sm:aspect-[4/3.1] bg-[#0a291c] hover-lift">
       <img
         src={driverPodImg}
         alt="Courier scanning parcel barcode before delivery"

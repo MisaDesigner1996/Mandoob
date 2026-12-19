@@ -4,7 +4,7 @@
  */
 
 import {useState, type FormEvent} from 'react';
-import {ArrowRight, ArrowUpRight, Check, Menu, Star, X} from 'lucide-react';
+import {ArrowRight, ArrowUpRight, Check, ChevronRight, Menu, Minus, Plus, Star, X} from 'lucide-react';
 import {
   AwardShieldRow,
   CourierLogoStrip,
@@ -59,10 +59,62 @@ const PRICING = [
   },
 ];
 
+const FAQ_ITEMS = [
+  {
+    q: 'Is Mandoob built for courier companies or individual shoppers?',
+    a: 'Mandoob is built strictly for courier fleets, express operators, and 3PL companies—giving your team dispatch, driver apps, hub sorting, and branded tracking portals.',
+  },
+  {
+    q: 'How does Cash on Delivery (COD) reconciliation work?',
+    a: 'Every COD parcel updates the driver shift wallet upon completion so branch cashiers can match cash and settle merchant balances in one click.',
+  },
+  {
+    q: 'Can we run Mandoob under our own logo and domain?',
+    a: 'Yes. Your merchant portal, tracking pages, WhatsApp/SMS sender name, and optional driver apps carry your courier brand.',
+  },
+  {
+    q: 'Does it support multiple sorting hubs and branches?',
+    a: 'Yes. Assign racks, scan inbound and outbound bags, track inter-branch transfers, and control staff access per depot.',
+  },
+];
+
+const FOOTER_GROUPS = [
+  {
+    title: 'Product',
+    links: [
+      {label: 'Dispatch Console', href: '#platform'},
+      {label: 'Driver App', href: '#solutions'},
+      {label: 'Hub Scanning', href: '#solutions'},
+      {label: 'Tracking Pages', href: '#solutions'},
+      {label: 'Pricing', href: '#pricing'},
+    ],
+  },
+  {
+    title: 'Learn',
+    links: [
+      {label: 'On-Demand Express', href: '#workflows'},
+      {label: 'Customer Stories', href: '#customers'},
+      {label: 'COD Workflows', href: '#workflows'},
+      {label: 'Platform Overview', href: '#platform'},
+    ],
+  },
+  {
+    title: 'Company',
+    links: [
+      {label: 'Book a Demo', href: '#demo'},
+      {label: 'Privacy Policy', href: '#'},
+      {label: 'Security & Compliance', href: '#'},
+      {label: 'Terms of Service', href: '#'},
+    ],
+  },
+];
+
 export default function OptionOneIncident() {
   const [mobileMenu, setMobileMenu] = useState(false);
   const [demoOpen, setDemoOpen] = useState(false);
   const [storyOpen, setStoryOpen] = useState(false);
+  const [openFaq, setOpenFaq] = useState<number>(0);
+  const [openFooterGroup, setOpenFooterGroup] = useState<string>('Product');
 
   const [fullName, setFullName] = useState('');
   const [company, setCompany] = useState('');
@@ -105,11 +157,11 @@ export default function OptionOneIncident() {
       </div>
 
       {/* 1. CLEAN BORDERLESS 3-ZONE NAVBAR */}
-      <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-md">
-        <div className="mx-auto flex h-[68px] max-w-[1400px] items-center justify-between gap-8 px-6 sm:px-7">
+      <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-rule/60 md:border-b-0">
+        <div className="mx-auto flex h-[56px] sm:h-[68px] max-w-[1400px] items-center justify-between gap-4 sm:gap-8 px-4 sm:px-7">
           <a
             href="#top"
-            className="inline-flex items-center gap-1.5 font-display text-[19px] font-extrabold tracking-[-0.04em] text-[#11100f] whitespace-nowrap shrink-0"
+            className="inline-flex items-center gap-1.5 font-display text-[18px] sm:text-[19px] font-extrabold tracking-[-0.04em] text-[#11100f] whitespace-nowrap shrink-0"
           >
             <MandoobEmblem className="h-5 w-5 -mt-0.5 text-flame" />
             Mandoob
@@ -126,7 +178,14 @@ export default function OptionOneIncident() {
             ))}
           </nav>
 
-          <div className="flex items-center gap-3 shrink-0">
+          <div className="flex items-center gap-2 sm:gap-3 shrink-0">
+            <button
+              type="button"
+              onClick={openDemo}
+              className="sm:hidden inline-flex items-center justify-center rounded-full bg-flame px-3.5 min-h-[36px] text-[12px] font-semibold text-white whitespace-nowrap shrink-0 cursor-pointer"
+            >
+              Book demo
+            </button>
             <button
               type="button"
               onClick={openDemo}
@@ -139,33 +198,36 @@ export default function OptionOneIncident() {
               onClick={() => setMobileMenu((v) => !v)}
               aria-label={mobileMenu ? 'Close menu' : 'Open menu'}
               aria-expanded={mobileMenu}
-              className="inline-flex md:hidden h-9 w-9 items-center justify-center rounded-md border border-rule text-ink"
+              className="inline-flex md:hidden h-10 w-10 items-center justify-center rounded-lg border border-rule text-ink cursor-pointer"
             >
-              {mobileMenu ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
+              {mobileMenu ? <X className="h-4.5 w-4.5" /> : <Menu className="h-4.5 w-4.5" />}
             </button>
           </div>
         </div>
 
         <div className="md:hidden accordion-panel bg-white" data-open={mobileMenu}>
           <div className="accordion-inner">
-            <nav className="flex flex-col gap-1 border-t border-rule px-6 py-4 text-sm font-semibold text-[#161513]">
+            <nav className="flex flex-col divide-y divide-rule/70 border-t border-rule px-4 py-2 text-[15px] font-semibold text-[#161513]">
               {NAV_LINKS.map((link) => (
                 <a
                   key={link.href}
                   href={link.href}
                   onClick={() => setMobileMenu(false)}
-                  className="flex min-h-[42px] items-center rounded-md px-2 hover:bg-sand hover:text-flame"
+                  className="flex min-h-[48px] items-center justify-between px-1 hover:text-flame"
                 >
-                  {link.label}
+                  <span>{link.label}</span>
+                  <ChevronRight className="h-4 w-4 text-ink-subtle" aria-hidden="true" />
                 </a>
               ))}
-              <button
-                type="button"
-                onClick={openDemo}
-                className="mt-2 w-full min-h-[44px] rounded-full bg-flame py-2.5 text-xs font-semibold text-white cursor-pointer"
-              >
-                Book a demo
-              </button>
+              <div className="pt-3 pb-2">
+                <button
+                  type="button"
+                  onClick={openDemo}
+                  className="w-full min-h-[48px] rounded-full bg-flame py-2.5 text-sm font-semibold text-white cursor-pointer"
+                >
+                  Book a demo
+                </button>
+              </div>
             </nav>
           </div>
         </div>
@@ -173,7 +235,7 @@ export default function OptionOneIncident() {
 
       <main id="top">
         {/* 2. HERO (Crisp 2-line regular editorial serif + delicate micro dots + dusk stage) */}
-        <section className="relative overflow-hidden pt-16 pb-12 sm:pt-20 sm:pb-16 text-center anim-reveal">
+        <section className="relative overflow-hidden pt-10 pb-8 sm:pt-20 sm:pb-16 text-center anim-reveal">
           {/* Subtle floating confetti specks flanking the hero margins */}
           <div aria-hidden="true" className="pointer-events-none hidden lg:block">
             <span className="absolute left-[11%] top-[18%] h-1.5 w-1.5 rounded-full bg-flame/60" />
@@ -184,35 +246,35 @@ export default function OptionOneIncident() {
             <span className="absolute right-[17%] top-[15%] h-1 w-2.5 -rotate-12 rounded-full bg-flame/40" />
           </div>
 
-          <div className="mx-auto max-w-4xl px-5 sm:px-6">
-            <h1 className="font-editorial mx-auto text-[clamp(2.4rem,8.2vw,5.15rem)] font-normal leading-[1.03] tracking-[-0.028em] text-[#11100f]">
+          <div className="mx-auto max-w-4xl px-4 sm:px-6">
+            <h1 className="font-editorial mx-auto text-[clamp(2.2rem,8.4vw,5.15rem)] font-normal leading-[1.04] tracking-[-0.028em] text-[#11100f]">
               With great dispatch,
               <br />
               comes great reliability
             </h1>
 
-            <p className="mx-auto mt-5 max-w-[540px] text-[15px] font-normal leading-[1.58] tracking-[-0.008em] text-ink-muted">
+            <p className="mx-auto mt-4 sm:mt-5 max-w-[540px] text-[14.5px] sm:text-[15px] font-normal leading-[1.58] tracking-[-0.008em] text-ink-muted">
               The courier management platform built to dispatch drivers, sort hubs, settle Cash on Delivery, and keep every merchant client informed—under your own brand.
             </p>
 
-            <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
+            <div className="mt-6 sm:mt-7 mx-auto max-w-sm sm:max-w-none grid grid-cols-2 sm:flex sm:flex-wrap items-center justify-center gap-2.5 sm:gap-3">
               <button
                 type="button"
                 onClick={openDemo}
-                className="rounded-full bg-flame px-5.5 py-2.5 text-[13.5px] font-semibold tracking-[-0.01em] text-white hover:bg-flame-hover transition-colors shadow-[0_6px_16px_-6px_rgba(242,85,51,0.55)] cursor-pointer whitespace-nowrap"
+                className="min-h-[46px] sm:min-h-0 rounded-full bg-flame px-4 sm:px-5.5 py-2.5 text-[13px] sm:text-[13.5px] font-semibold tracking-[-0.01em] text-white hover:bg-flame-hover transition-colors shadow-[0_6px_16px_-6px_rgba(242,85,51,0.55)] cursor-pointer whitespace-nowrap"
               >
                 Book a demo
               </button>
               <a
                 href="#platform"
-                className="rounded-full bg-[#f4f2ec] px-5.5 py-2.5 text-[13.5px] font-semibold tracking-[-0.01em] text-[#161513] hover:bg-[#e9e6de] transition-colors whitespace-nowrap"
+                className="inline-flex min-h-[46px] sm:min-h-0 items-center justify-center rounded-full bg-[#f4f2ec] px-4 sm:px-5.5 py-2.5 text-[13px] sm:text-[13.5px] font-semibold tracking-[-0.01em] text-[#161513] hover:bg-[#e9e6de] transition-colors whitespace-nowrap"
               >
-                Get started for free
+                Start for free
               </a>
             </div>
           </div>
 
-          <div className="mt-12 sm:mt-14">
+          <div className="mt-8 sm:mt-14">
             <HeroStageVisual />
           </div>
         </section>
@@ -500,9 +562,9 @@ export default function OptionOneIncident() {
         </section>
 
         {/* 9. EDITORIAL 3-TIER PRICING (Tailored to Mandoob's B2B SaaS model) */}
-        <section id="pricing" className="mx-auto max-w-[1140px] px-5 sm:px-6 py-16 sm:py-24 border-t border-rule/80 scroll-mt-14">
-          <ScrollReveal className="mx-auto max-w-xl text-center mb-12">
-            <h2 className="font-editorial text-[clamp(1.9rem,5vw,2.75rem)] leading-[1.1] text-ink">
+        <section id="pricing" className="mx-auto max-w-[1140px] px-4 sm:px-6 py-12 sm:py-24 border-t border-rule/80 scroll-mt-14">
+          <ScrollReveal className="mx-auto max-w-xl text-center mb-9 sm:mb-12">
+            <h2 className="font-editorial text-[clamp(1.85rem,5vw,2.75rem)] leading-[1.1] text-ink">
               Simple pricing that scales with volume
             </h2>
             <p className="mt-2.5 text-[13.5px] text-ink-muted">
@@ -510,22 +572,31 @@ export default function OptionOneIncident() {
             </p>
           </ScrollReveal>
 
-          <div className="grid gap-6 md:grid-cols-3 items-stretch">
+          <div className="grid gap-4 sm:gap-6 md:grid-cols-3 items-stretch">
             {PRICING.map((tier, idx) => (
-              <ScrollReveal key={tier.name} delay={idx * 60} className="flex">
+              <ScrollReveal
+                key={tier.name}
+                delay={idx * 60}
+                className={`flex ${tier.highlight ? 'order-first md:order-none' : ''}`}
+              >
               <div
-                className={`hover-lift w-full rounded-2xl border p-6 sm:p-7 flex flex-col justify-between ${
+                className={`hover-lift w-full rounded-2xl border p-5 sm:p-7 flex flex-col justify-between ${
                   tier.highlight
                     ? 'border-flame bg-flame-soft/35 shadow-[0_14px_34px_-20px_rgba(242,85,51,0.3)]'
                     : 'border-rule bg-sand-soft'
                 }`}
               >
                 <div>
-                  <h3 className="text-[15px] font-bold text-ink">{tier.name}</h3>
-                  <p className="mt-2 font-editorial text-[42px] leading-none tabular-nums text-ink">{tier.price}</p>
+                  <div className="flex items-center justify-between">
+                    <h3 className="text-[15px] font-bold text-ink">{tier.name}</h3>
+                    {tier.highlight ? (
+                      <span className="text-[11px] font-semibold text-flame">Popular</span>
+                    ) : null}
+                  </div>
+                  <p className="mt-2 font-editorial text-[38px] sm:text-[42px] leading-none tabular-nums text-ink">{tier.price}</p>
                   <p className="mt-2 text-xs text-ink-subtle">{tier.note}</p>
 
-                  <ul className="mt-6 pt-5 border-t border-rule/90 space-y-2.5 text-[12.5px] text-ink-muted">
+                  <ul className="mt-5 sm:mt-6 pt-4 sm:pt-5 border-t border-rule/90 space-y-2.5 text-[12.5px] text-ink-muted">
                     {tier.items.map((item) => (
                       <li key={item} className="flex items-start gap-2">
                         <Check className="h-3.5 w-3.5 text-forest shrink-0 mt-0.5" aria-hidden="true" />
@@ -538,7 +609,7 @@ export default function OptionOneIncident() {
                 <button
                   type="button"
                   onClick={openDemo}
-                  className={`mt-8 w-full rounded-full py-2.5 text-xs font-semibold transition-colors cursor-pointer ${
+                  className={`mt-6 sm:mt-8 w-full min-h-[46px] sm:min-h-0 rounded-full py-2.5 text-xs font-semibold transition-colors cursor-pointer ${
                     tier.highlight
                       ? 'bg-flame text-white hover:bg-flame-hover'
                       : 'border border-rule bg-white text-ink hover:bg-sand'
@@ -551,39 +622,144 @@ export default function OptionOneIncident() {
             ))}
           </div>
         </section>
+
+        {/* 9b. EDITORIAL +/- FAQ ACCORDION */}
+        <section id="faq" className="mx-auto max-w-[820px] px-4 sm:px-6 pt-6 pb-14 sm:pt-8 sm:pb-20">
+          <div className="text-center mb-7 sm:mb-10">
+            <h2 className="font-editorial text-[clamp(1.75rem,4.5vw,2.5rem)] leading-[1.12] text-ink">
+              Frequently asked questions
+            </h2>
+            <p className="mt-2 text-[13.5px] text-ink-muted">
+              Quick answers for courier operators and fleet managers.
+            </p>
+          </div>
+          <div className="divide-y divide-rule border-y border-rule">
+            {FAQ_ITEMS.map((item, idx) => {
+              const isOpen = openFaq === idx;
+              return (
+                <div key={item.q}>
+                  <button
+                    type="button"
+                    onClick={() => setOpenFaq(isOpen ? -1 : idx)}
+                    aria-expanded={isOpen}
+                    className="flex min-h-[56px] w-full items-center justify-between gap-4 py-3.5 text-left cursor-pointer"
+                  >
+                    <span className="text-[14px] sm:text-[15px] font-semibold text-ink leading-snug">
+                      {item.q}
+                    </span>
+                    <span
+                      className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full border transition-colors ${
+                        isOpen
+                          ? 'border-flame bg-flame text-white'
+                          : 'border-rule bg-sand-soft text-ink'
+                      }`}
+                      aria-hidden="true"
+                    >
+                      {isOpen ? (
+                        <Minus className="h-3.5 w-3.5 stroke-[2.5]" />
+                      ) : (
+                        <Plus className="h-3.5 w-3.5 stroke-[2.5]" />
+                      )}
+                    </span>
+                  </button>
+                  <div className="accordion-panel" data-open={isOpen}>
+                    <div className="accordion-inner">
+                      <p className="pb-4 pr-8 text-[13.5px] leading-[1.6] text-ink-muted">
+                        {item.a}
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </section>
       </main>
 
       {/* 10. SEAMLESS SWEEPING WHITE → PEACH → VERMILION SUNSET CTA + FOOTER */}
       <div className="sunset-footer-bg text-white">
-        <section className="mx-auto max-w-4xl px-6 pt-36 pb-28 sm:pt-48 sm:pb-36 text-center">
-          <h2 className="font-editorial text-[clamp(2.8rem,5.8vw,4.7rem)] leading-[1.04] text-white">
+        <section className="mx-auto max-w-4xl px-5 sm:px-6 pt-24 pb-20 sm:pt-48 sm:pb-36 text-center">
+          <h2 className="font-editorial text-[clamp(2.35rem,5.8vw,4.7rem)] leading-[1.04] text-white">
             So good, you’ll scale
             <br />
             on purpose
           </h2>
-          <p className="mx-auto mt-5 max-w-md text-[15px] leading-relaxed text-white/92">
+          <p className="mx-auto mt-4 sm:mt-5 max-w-md text-[14.5px] sm:text-[15px] leading-relaxed text-white/92">
             Ready to put dispatchers, drivers, sorting hubs, and COD reconciliation under one roof?
           </p>
-          <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
+          <div className="mt-7 sm:mt-8 flex flex-col sm:flex-row items-center justify-center gap-2.5 sm:gap-3">
             <button
               type="button"
               onClick={openDemo}
-              className="rounded-full bg-[#f6f4ef] px-6 py-2.5 text-[13px] font-semibold text-ink hover:bg-white transition-colors shadow-sm cursor-pointer"
+              className="w-full max-w-[260px] sm:w-auto min-h-[48px] sm:min-h-0 rounded-full bg-[#f6f4ef] px-6 py-2.5 text-[13px] font-semibold text-ink hover:bg-white transition-colors shadow-sm cursor-pointer"
             >
               Talk to an expert
             </button>
             <button
               type="button"
               onClick={openDemo}
-              className="rounded-full border border-white/45 bg-white/15 px-6 py-2.5 text-[13px] font-semibold text-white hover:bg-white/25 transition-colors backdrop-blur-xs cursor-pointer"
+              className="w-full max-w-[260px] sm:w-auto min-h-[48px] sm:min-h-0 rounded-full border border-white/45 bg-white/15 px-6 py-2.5 text-[13px] font-semibold text-white hover:bg-white/25 transition-colors backdrop-blur-xs cursor-pointer"
             >
               Get started for free
             </button>
           </div>
         </section>
 
-        <footer className="mx-auto max-w-[1140px] px-5 sm:px-6 pb-24 pt-6">
-          <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-12 text-[12px]">
+        <footer className="mx-auto max-w-[1140px] px-5 sm:px-6 pb-20 sm:pb-24 pt-6">
+          {/* Mobile +/- Accordion Footer */}
+          <div className="sm:hidden mb-8">
+            <div className="inline-flex items-center gap-2 text-white mb-6">
+              <MandoobEmblem className="h-6 w-6 text-white" />
+              <span className="font-display font-bold text-[17px]">Mandoob</span>
+            </div>
+            <div className="divide-y divide-white/20 border-y border-white/20">
+              {FOOTER_GROUPS.map((group) => {
+                const isOpen = openFooterGroup === group.title;
+                return (
+                  <div key={group.title}>
+                    <button
+                      type="button"
+                      onClick={() => setOpenFooterGroup(isOpen ? '' : group.title)}
+                      aria-expanded={isOpen}
+                      className="flex min-h-[50px] w-full items-center justify-between py-2 text-left text-[13.5px] font-semibold text-white cursor-pointer"
+                    >
+                      <span>{group.title}</span>
+                      <span className="flex h-7 w-7 items-center justify-center rounded-full border border-white/30" aria-hidden="true">
+                        {isOpen ? (
+                          <Minus className="h-3.5 w-3.5 stroke-[2.5]" />
+                        ) : (
+                          <Plus className="h-3.5 w-3.5 stroke-[2.5]" />
+                        )}
+                      </span>
+                    </button>
+                    <div className="accordion-panel" data-open={isOpen}>
+                      <div className="accordion-inner">
+                        <ul className="space-y-2 pb-4 text-[13px] text-white/88">
+                          {group.links.map((l) => (
+                            <li key={l.label}>
+                              {l.href === '#demo' ? (
+                                <button type="button" onClick={openDemo} className="min-h-[32px] hover:text-white cursor-pointer">
+                                  {l.label}
+                                </button>
+                              ) : (
+                                <a href={l.href} className="inline-flex min-h-[32px] items-center hover:text-white">
+                                  {l.label}
+                                </a>
+                              )}
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+            <p className="mt-6 text-[11px] text-white/78">© 2026 Mandoob Technologies Ltd. All rights reserved.</p>
+          </div>
+
+          {/* Tablet / Desktop Footer */}
+          <div className="hidden sm:grid gap-10 sm:grid-cols-2 lg:grid-cols-12 text-[12px]">
             <div className="lg:col-span-4 flex flex-col justify-between gap-10">
               <div className="inline-flex items-center gap-2 text-white">
                 <MandoobEmblem className="h-6 w-6 text-white" />
@@ -595,36 +771,24 @@ export default function OptionOneIncident() {
               </p>
             </div>
 
-            <div className="lg:col-span-2 lg:col-start-6">
-              <h3 className="font-semibold text-white mb-3.5 text-[11.5px]">Product</h3>
-              <ul className="space-y-2 text-white/85">
-                <li><a href="#platform" className="hover:text-white">Dispatch Console</a></li>
-                <li><a href="#solutions" className="hover:text-white">Driver App</a></li>
-                <li><a href="#solutions" className="hover:text-white">Hub Scanning</a></li>
-                <li><a href="#solutions" className="hover:text-white">Tracking Pages</a></li>
-                <li><a href="#pricing" className="hover:text-white">Pricing</a></li>
-              </ul>
-            </div>
-
-            <div className="lg:col-span-2">
-              <h3 className="font-semibold text-white mb-3.5 text-[11.5px]">Learn</h3>
-              <ul className="space-y-2 text-white/85">
-                <li><a href="#workflows" className="hover:text-white">On-Demand Express</a></li>
-                <li><a href="#customers" className="hover:text-white">Customer Stories</a></li>
-                <li><a href="#workflows" className="hover:text-white">COD Workflows</a></li>
-                <li><a href="#platform" className="hover:text-white">Platform Overview</a></li>
-              </ul>
-            </div>
-
-            <div className="lg:col-span-2">
-              <h3 className="font-semibold text-white mb-3.5 text-[11.5px]">Company</h3>
-              <ul className="space-y-2 text-white/85">
-                <li><button type="button" onClick={openDemo} className="hover:text-white cursor-pointer">Book a Demo</button></li>
-                <li><span className="text-white/75">Privacy Policy</span></li>
-                <li><span className="text-white/75">Security &amp; Compliance</span></li>
-                <li><span className="text-white/75">Terms of Service</span></li>
-              </ul>
-            </div>
+            {FOOTER_GROUPS.map((group, idx) => (
+              <div key={group.title} className={`lg:col-span-2 ${idx === 0 ? 'lg:col-start-6' : ''}`}>
+                <h3 className="font-semibold text-white mb-3.5 text-[11.5px]">{group.title}</h3>
+                <ul className="space-y-2 text-white/85">
+                  {group.links.map((l) => (
+                    <li key={l.label}>
+                      {l.href === '#demo' ? (
+                        <button type="button" onClick={openDemo} className="hover:text-white cursor-pointer">
+                          {l.label}
+                        </button>
+                      ) : (
+                        <a href={l.href} className="hover:text-white">{l.label}</a>
+                      )}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
           </div>
         </footer>
       </div>

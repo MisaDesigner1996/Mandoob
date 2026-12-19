@@ -1,9 +1,8 @@
-import {useState, type FormEvent} from 'react';
+import {useRef, useState, type FormEvent} from 'react';
 import {
   ArrowRight,
   Building2,
   Check,
-  ChevronDown,
   ChevronRight,
   FileSpreadsheet,
   Globe,
@@ -11,6 +10,7 @@ import {
   MapPin,
   Menu,
   MessageSquare,
+  Minus,
   Plus,
   Route,
   ScanLine,
@@ -324,39 +324,47 @@ function AccordionRow({
   onLearnMore: () => void;
 }) {
   return (
-    <div className="divide-y divide-[#e6ece8] border-t border-[#e6ece8] mt-7">
+    <div className="divide-y divide-[#e6ece8] border-y border-[#e6ece8] mt-5 sm:mt-7">
       {items.map((item, idx) => {
         const isOpen = activeIdx === idx;
         return (
-          <div key={item.title} className="py-3.5 sm:py-4">
+          <div key={item.title} className="py-1 sm:py-1.5">
             <button
               type="button"
-              onClick={() => onSelect(idx)}
-              className="flex min-h-[40px] w-full items-center justify-between gap-3 text-left cursor-pointer"
+              onClick={() => onSelect(isOpen ? -1 : idx)}
+              className="flex min-h-[50px] w-full items-center justify-between gap-3 py-2 text-left cursor-pointer"
               aria-expanded={isOpen}
             >
               <span
                 className={`text-[14.5px] font-semibold transition-colors ${
-                  isOpen ? 'text-[#061b12]' : 'text-[#6c7d74] hover:text-[#061b12]'
+                  isOpen ? 'text-[#061b12]' : 'text-[#55685e] hover:text-[#061b12]'
                 }`}
               >
                 {item.title}
               </span>
-              <ChevronDown
-                className={`h-4 w-4 shrink-0 text-[#6c7d74] transition-transform duration-300 ${
-                  isOpen ? 'rotate-180 text-[#061b12]' : ''
+              <span
+                className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full border transition-colors duration-200 ${
+                  isOpen
+                    ? 'border-[#061b12] bg-[#061b12] text-[#dfff70]'
+                    : 'border-[#cfe0d5] bg-[#f4f9f5] text-[#061b12]'
                 }`}
                 aria-hidden="true"
-              />
+              >
+                {isOpen ? (
+                  <Minus className="h-3.5 w-3.5 stroke-[2.5]" />
+                ) : (
+                  <Plus className="h-3.5 w-3.5 stroke-[2.5]" />
+                )}
+              </span>
             </button>
             <div className="accordion-panel" data-open={isOpen}>
               <div className="accordion-inner">
-                <div className="pt-2 pb-1 pr-2 space-y-3.5">
+                <div className="pt-0.5 pb-3.5 pr-1 space-y-3">
                   <p className="text-[13.5px] leading-[1.6] text-[#4e6157]">{item.desc}</p>
                   <button
                     type="button"
                     onClick={onLearnMore}
-                    className="inline-flex min-h-[40px] items-center justify-center rounded-lg bg-[#3be057] px-4 py-2 text-[12px] font-semibold text-[#032417] hover:bg-[#2ed14b] transition-colors cursor-pointer"
+                    className="inline-flex min-h-[42px] w-full sm:w-auto items-center justify-center rounded-lg bg-[#3be057] px-4 py-2 text-[12.5px] font-semibold text-[#032417] hover:bg-[#2ed14b] transition-colors cursor-pointer"
                   >
                     Learn more
                   </button>
@@ -376,8 +384,12 @@ export default function OptionTwoDrime() {
   const [rowOneIdx, setRowOneIdx] = useState(0);
   const [rowTwoIdx, setRowTwoIdx] = useState(0);
   const [rowThreeIdx, setRowThreeIdx] = useState(0);
-  const [openIntegration, setOpenIntegration] = useState<number | null>(null);
+  const [openFeatureMob, setOpenFeatureMob] = useState<number>(0);
+  const [openIntegration, setOpenIntegration] = useState<number | null>(0);
   const [openFaq, setOpenFaq] = useState<string>('L-0');
+  const [openFooterCol, setOpenFooterCol] = useState<string>('Product');
+  const [activeTestimonial, setActiveTestimonial] = useState(0);
+  const testimonialRef = useRef<HTMLDivElement | null>(null);
   const [lang, setLang] = useState<'English' | 'العربية'>('English');
 
   const [demoOpen, setDemoOpen] = useState(false);
@@ -415,13 +427,13 @@ export default function OptionTwoDrime() {
     <div className="drime-scope min-h-screen overflow-x-clip bg-white text-[#061b12]">
       {/* 1. CLEAN WHITE 3-ZONE NAVBAR (Matching Drime header) */}
       <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-[#eef2ef]">
-        <div className="mx-auto flex h-[64px] sm:h-[66px] max-w-[1380px] items-center justify-between gap-4 sm:gap-8 px-4 sm:px-8">
+        <div className="mx-auto flex h-[56px] sm:h-[66px] max-w-[1380px] items-center justify-between gap-3 sm:gap-8 px-4 sm:px-8">
           <a
             href="#drime-top"
-            className="inline-flex items-center gap-2 text-[19px] sm:text-[20px] font-bold tracking-[-0.035em] text-[#061b12] whitespace-nowrap shrink-0"
+            className="inline-flex items-center gap-2 text-[18px] sm:text-[20px] font-bold tracking-[-0.035em] text-[#061b12] whitespace-nowrap shrink-0"
             style={{fontFamily: '"Cabinet Grotesk", "Schibsted Grotesk", sans-serif'}}
           >
-            <DrimeCloverMark className="h-5.5 w-5.5 sm:h-6 sm:w-6 text-[#061b12]" />
+            <DrimeCloverMark className="h-5 w-5 sm:h-6 sm:w-6 text-[#061b12]" />
             Mandoob
           </a>
 
@@ -440,7 +452,7 @@ export default function OptionTwoDrime() {
             ))}
           </nav>
 
-          <div className="flex items-center gap-3 sm:gap-4 shrink-0">
+          <div className="flex items-center gap-2 sm:gap-4 shrink-0">
             <button
               type="button"
               onClick={openDemo}
@@ -451,9 +463,10 @@ export default function OptionTwoDrime() {
             <button
               type="button"
               onClick={openDemo}
-              className="hidden sm:inline-flex items-center justify-center rounded-lg bg-[#3be057] px-4 py-2 text-[13px] font-semibold text-[#032417] hover:bg-[#2ed14b] transition-colors whitespace-nowrap cursor-pointer"
+              className="inline-flex items-center justify-center rounded-lg bg-[#3be057] px-3 sm:px-4 min-h-[36px] sm:min-h-[38px] text-[12px] sm:text-[13px] font-semibold text-[#032417] hover:bg-[#2ed14b] transition-colors whitespace-nowrap cursor-pointer"
             >
-              Get started for free
+              <span className="sm:hidden">Start free</span>
+              <span className="hidden sm:inline">Get started for free</span>
             </button>
             <button
               type="button"
@@ -469,24 +482,34 @@ export default function OptionTwoDrime() {
 
         <div className="md:hidden accordion-panel bg-white" data-open={mobileMenu}>
           <div className="accordion-inner">
-            <nav className="flex flex-col gap-1 border-t border-[#e6ede8] px-4 py-4 text-sm font-medium text-[#061b12]">
+            <nav className="flex flex-col divide-y divide-[#eef3ef] border-t border-[#e6ede8] px-4 py-2 text-[15px] font-medium text-[#061b12]">
               {NAV_LINKS.map((link) => (
                 <a
                   key={link.label}
                   href={link.href}
                   onClick={() => setMobileMenu(false)}
-                  className="flex min-h-[42px] items-center rounded-lg px-2 hover:bg-[#f2f9f4] hover:text-[#15803d]"
+                  className="flex min-h-[48px] items-center justify-between px-1 hover:text-[#15803d]"
                 >
-                  {link.label}
+                  <span>{link.label}</span>
+                  <ChevronRight className="h-4 w-4 text-[#7a8f84]" aria-hidden="true" />
                 </a>
               ))}
-              <button
-                type="button"
-                onClick={openDemo}
-                className="mt-2 w-full min-h-[44px] rounded-lg bg-[#3be057] py-2.5 text-sm font-semibold text-[#032417] cursor-pointer"
-              >
-                Get started for free
-              </button>
+              <div className="pt-3 pb-2 flex flex-col gap-2">
+                <button
+                  type="button"
+                  onClick={openDemo}
+                  className="w-full min-h-[48px] rounded-lg bg-[#3be057] py-2.5 text-sm font-semibold text-[#032417] cursor-pointer"
+                >
+                  Get started for free
+                </button>
+                <button
+                  type="button"
+                  onClick={openDemo}
+                  className="w-full min-h-[44px] rounded-lg border border-[#d7e2da] bg-[#f7faf8] py-2 text-sm font-medium text-[#061b12] cursor-pointer"
+                >
+                  Log in to dashboard
+                </button>
+              </div>
             </nav>
           </div>
         </div>
@@ -495,7 +518,7 @@ export default function OptionTwoDrime() {
       <main id="drime-top">
         {/* 2. DARK FOREST ROUNDED HERO FRAME */}
         <section className="px-2.5 sm:px-6 pt-2.5 sm:pt-4 anim-reveal">
-          <div className="drime-hero-glow mx-auto max-w-[1400px] rounded-[20px] sm:rounded-[30px] pt-10 sm:pt-16 pb-8 sm:pb-14 px-3.5 sm:px-8 text-center text-white overflow-hidden">
+          <div className="drime-hero-glow mx-auto max-w-[1400px] rounded-[22px] sm:rounded-[30px] pt-8 sm:pt-16 pb-7 sm:pb-14 px-3.5 sm:px-8 text-center text-white overflow-hidden">
             {/* Announcement Pill matching Drime's crisp white capsule */}
             <a
               href="#drime-solutions"
@@ -504,29 +527,29 @@ export default function OptionTwoDrime() {
               <span className="shrink-0 rounded-full bg-[#e3ff78] px-2 py-0.5 text-[10px] sm:text-[10.5px] font-bold text-[#032417]">
                 New
               </span>
-              <span className="truncate font-semibold">Mandoob Dispatch 2.0: Live COD &amp; Hub Scan</span>
+              <span className="truncate font-semibold">Dispatch 2.0: Live COD &amp; Hub Scan</span>
               <ArrowRight className="h-3 w-3 shrink-0 text-[#41574b]" aria-hidden="true" />
             </a>
 
-            <p className="mt-4 sm:mt-5 text-[11px] sm:text-[11.5px] font-medium text-[#9ec0af]">
+            <p className="mt-3.5 sm:mt-5 text-[11px] sm:text-[11.5px] font-medium text-[#9ec0af]">
               White-label courier platform · Multi-hub &amp; express fleets
             </p>
 
-            <h1 className="drime-display mx-auto mt-3 max-w-3xl text-[clamp(2.2rem,8.4vw,4.35rem)] font-medium text-white">
+            <h1 className="drime-display mx-auto mt-2.5 sm:mt-3 max-w-3xl text-[clamp(2.1rem,8.4vw,4.35rem)] font-medium text-white">
               Dispatch every order,
               <br />
               Simplify your fleet
             </h1>
 
-            <p className="mx-auto mt-4 max-w-[540px] text-[14.5px] sm:text-[15px] leading-[1.6] text-[#b9d2c5]">
+            <p className="mx-auto mt-3.5 sm:mt-4 max-w-[540px] text-[14px] sm:text-[15px] leading-[1.58] text-[#b9d2c5]">
               Mandoob brings your office team, drivers, sorting hubs, merchant clients, COD wallets, and branded customer tracking together in one platform.
             </p>
 
-            <div className="mt-6 sm:mt-7 flex items-center justify-center">
+            <div className="mt-5 sm:mt-7 flex items-center justify-center">
               <button
                 type="button"
                 onClick={openDemo}
-                className="inline-flex min-h-[46px] items-center gap-2 rounded-lg bg-[#3be057] px-6 py-3 text-[14px] font-semibold text-[#032417] hover:bg-[#52ee6b] transition-colors shadow-[0_14px_34px_-10px_rgba(59,224,87,0.55)] cursor-pointer hover-lift"
+                className="inline-flex w-full max-w-[260px] sm:w-auto min-h-[48px] items-center justify-center gap-2 rounded-xl sm:rounded-lg bg-[#3be057] px-6 py-3 text-[14px] font-semibold text-[#032417] hover:bg-[#52ee6b] transition-colors shadow-[0_14px_34px_-10px_rgba(59,224,87,0.55)] cursor-pointer hover-lift"
               >
                 Try for free <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </button>
@@ -537,17 +560,17 @@ export default function OptionTwoDrime() {
         </section>
 
         {/* 3. MODE SWITCHER + CHARTREUSE LIME FEATURE CARD */}
-        <section id="drime-solutions" className="mx-auto max-w-[1120px] px-4 sm:px-8 pt-16 sm:pt-28 pb-12 sm:pb-16 scroll-mt-16">
+        <section id="drime-solutions" className="mx-auto max-w-[1120px] px-4 sm:px-8 pt-12 sm:pt-28 pb-10 sm:pb-16 scroll-mt-16">
           <ScrollReveal className="text-center">
             <p className="text-[11px] font-semibold tracking-[0.06em] text-[#5c7266]">
               For courier companies · For 3PL fleets
             </p>
-            <h2 className="drime-display mt-2.5 text-[clamp(1.85rem,5.5vw,3rem)] text-[#061b12]">
+            <h2 className="drime-display mt-2 text-[clamp(1.75rem,5.5vw,3rem)] text-[#061b12]">
               Do more than track with Mandoob
             </h2>
 
-            {/* Dark capsule 4-tab switcher matching Drime screenshot (mobile-safe fit) */}
-            <div className="mt-6 sm:mt-7 inline-flex max-w-full flex-wrap justify-center items-center gap-1 rounded-xl bg-[#042417] p-1.5 shadow-sm">
+            {/* Dark capsule 4-tab switcher — single equal-width row on mobile */}
+            <div className="mt-5 sm:mt-7 grid w-full grid-cols-4 sm:inline-flex sm:w-auto items-center gap-1 rounded-xl bg-[#042417] p-1 sm:p-1.5 shadow-sm">
               {MODE_TABS.map((tab) => {
                 const isActive = activeMode === tab.key;
                 return (
@@ -555,7 +578,7 @@ export default function OptionTwoDrime() {
                     key={tab.key}
                     type="button"
                     onClick={() => setActiveMode(tab.key)}
-                    className={`min-h-[38px] rounded-lg px-3 sm:px-5 py-1.5 sm:py-2 text-[12px] sm:text-[12.5px] font-semibold transition-all cursor-pointer whitespace-nowrap ${
+                    className={`min-h-[40px] sm:min-h-[38px] rounded-lg px-1.5 sm:px-5 py-1.5 sm:py-2 text-[11.5px] sm:text-[12.5px] font-semibold transition-all cursor-pointer whitespace-nowrap truncate ${
                       isActive
                         ? 'bg-white text-[#042417] shadow-xs'
                         : 'text-[#c3ded0] hover:text-white'
@@ -569,18 +592,18 @@ export default function OptionTwoDrime() {
           </ScrollReveal>
 
           {/* Large Chartreuse Lime Feature Banner */}
-          <ScrollReveal delay={80} className="mt-7 sm:mt-8 rounded-[22px] sm:rounded-[24px] bg-[#dcff73] p-5 sm:p-10 grid gap-7 sm:gap-8 lg:grid-cols-12 items-center">
-            <div key={currentTab.key} className="tab-pane-anim lg:col-span-5 text-left py-1 sm:py-4">
-              <h3 className="drime-display text-[clamp(1.7rem,4.5vw,2.35rem)] text-[#061b12]">
+          <ScrollReveal delay={80} className="mt-5 sm:mt-8 rounded-[22px] sm:rounded-[24px] bg-[#dcff73] p-5 sm:p-10 grid gap-5 sm:gap-8 lg:grid-cols-12 items-center">
+            <div key={currentTab.key} className="tab-pane-anim lg:col-span-5 text-left py-0.5 sm:py-4">
+              <h3 className="drime-display text-[clamp(1.6rem,4.5vw,2.35rem)] text-[#061b12]">
                 {currentTab.heading}
               </h3>
-              <p className="mt-3 text-[14px] sm:text-[14.5px] leading-[1.6] text-[#284031]">
+              <p className="mt-2.5 sm:mt-3 text-[13.5px] sm:text-[14.5px] leading-[1.6] text-[#284031]">
                 {currentTab.body}
               </p>
               <button
                 type="button"
                 onClick={openDemo}
-                className="mt-5 sm:mt-6 inline-flex min-h-[42px] items-center justify-center rounded-lg bg-[#3be057] px-5 py-2.5 text-[13px] font-semibold text-[#032417] hover:bg-[#2ed14b] transition-colors cursor-pointer"
+                className="mt-4 sm:mt-6 inline-flex w-full sm:w-auto min-h-[44px] items-center justify-center rounded-lg bg-[#3be057] px-5 py-2.5 text-[13px] font-semibold text-[#032417] hover:bg-[#2ed14b] transition-colors cursor-pointer"
               >
                 {currentTab.cta}
               </button>
@@ -592,7 +615,7 @@ export default function OptionTwoDrime() {
         </section>
 
         {/* 4. THREE ALTERNATING SPLIT ACCORDION + PHOTO/UI ROWS */}
-        <section className="mx-auto max-w-[1120px] px-4 sm:px-8 py-10 sm:py-20 space-y-16 sm:space-y-32">
+        <section className="mx-auto max-w-[1120px] px-4 sm:px-8 py-8 sm:py-20 space-y-14 sm:space-y-32">
           {/* Row 1: Text Left · Visual Right */}
           <ScrollReveal className="grid gap-8 sm:gap-10 lg:grid-cols-12 items-center">
             <div className="lg:col-span-5 text-left">
@@ -657,32 +680,90 @@ export default function OptionTwoDrime() {
           </ScrollReveal>
         </section>
 
-        {/* 5. 6-CARD FEATURE GRID (Borderless spacious Drime style) */}
-        <section id="drime-features" className="mx-auto max-w-[1120px] px-4 sm:px-8 py-16 sm:py-28 scroll-mt-16">
+        {/* 5. 6-CARD FEATURE GRID (Mobile +/- Accordion · Desktop spacious 3-col grid) */}
+        <section id="drime-features" className="mx-auto max-w-[1120px] px-4 sm:px-8 py-12 sm:py-28 scroll-mt-16">
           <ScrollReveal className="text-center max-w-2xl mx-auto">
-            <h2 className="drime-display text-[clamp(1.95rem,5.4vw,3.15rem)] text-[#061b12]">
+            <h2 className="drime-display text-[clamp(1.8rem,5.4vw,3.15rem)] text-[#061b12]">
               6 ways Mandoob improves your courier experience
             </h2>
-            <p className="mt-3.5 text-[14px] sm:text-[14.5px] text-[#566b60]">
+            <p className="mt-3 text-[13.5px] sm:text-[14.5px] text-[#566b60]">
               Built for busy dispatch floors. Clear cash control. Zero clutter.
             </p>
-            <div className="mt-6">
+            <div className="mt-5 sm:mt-6">
               <button
                 type="button"
                 onClick={openDemo}
-                className="inline-flex min-h-[44px] items-center justify-center rounded-lg bg-[#3be057] px-6 py-2.5 text-[13.5px] font-semibold text-[#032417] hover:bg-[#2ed14b] transition-colors cursor-pointer"
+                className="inline-flex w-full max-w-[240px] sm:w-auto min-h-[46px] items-center justify-center rounded-lg bg-[#3be057] px-6 py-2.5 text-[13.5px] font-semibold text-[#032417] hover:bg-[#2ed14b] transition-colors cursor-pointer"
               >
                 Try for free
               </button>
             </div>
           </ScrollReveal>
 
-          <div className="mt-12 sm:mt-16 grid gap-x-10 gap-y-10 sm:gap-y-14 sm:grid-cols-2 lg:grid-cols-3 text-left">
+          {/* Mobile +/- Accordion List */}
+          <div className="sm:hidden mt-8 divide-y divide-[#e4ece7] rounded-2xl border border-[#e4ece7] bg-[#fafdfb] px-4">
+            {SIX_FEATURES.map((feat, idx) => {
+              const Icon = feat.icon;
+              const isOpen = openFeatureMob === idx;
+              return (
+                <div key={feat.title} className="py-1">
+                  <button
+                    type="button"
+                    onClick={() => setOpenFeatureMob(isOpen ? -1 : idx)}
+                    aria-expanded={isOpen}
+                    className="flex min-h-[58px] w-full items-center justify-between gap-3 py-2 text-left cursor-pointer"
+                  >
+                    <div className="flex items-center gap-3 min-w-0">
+                      <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${feat.tileClass}`}>
+                        <Icon className="h-4.5 w-4.5" aria-hidden="true" />
+                      </span>
+                      <span className="text-[14.5px] font-bold tracking-[-0.01em] text-[#061b12] truncate">
+                        {feat.title}
+                      </span>
+                    </div>
+                    <span
+                      className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full border transition-colors ${
+                        isOpen
+                          ? 'border-[#061b12] bg-[#061b12] text-[#dfff70]'
+                          : 'border-[#cfe0d5] bg-white text-[#061b12]'
+                      }`}
+                      aria-hidden="true"
+                    >
+                      {isOpen ? (
+                        <Minus className="h-3.5 w-3.5 stroke-[2.5]" />
+                      ) : (
+                        <Plus className="h-3.5 w-3.5 stroke-[2.5]" />
+                      )}
+                    </span>
+                  </button>
+                  <div className="accordion-panel" data-open={isOpen}>
+                    <div className="accordion-inner">
+                      <div className="pb-4 pl-12 pr-1">
+                        <p className="text-[13px] leading-[1.6] text-[#4c6156]">
+                          {feat.desc}
+                        </p>
+                        <button
+                          type="button"
+                          onClick={openDemo}
+                          className="mt-2.5 inline-flex min-h-[38px] items-center gap-1 text-[12.5px] font-semibold text-[#15803d] cursor-pointer"
+                        >
+                          {feat.link} <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+
+          {/* Tablet / Desktop 3-Column Grid */}
+          <div className="hidden sm:grid mt-16 gap-x-10 gap-y-14 sm:grid-cols-2 lg:grid-cols-3 text-left">
             {SIX_FEATURES.map((feat, idx) => {
               const Icon = feat.icon;
               return (
                 <ScrollReveal key={feat.title} delay={idx * 45} className="flex flex-col">
-                  <span className={`mb-4 sm:mb-5 flex h-12 w-12 items-center justify-center rounded-2xl ${feat.tileClass}`}>
+                  <span className={`mb-5 flex h-12 w-12 items-center justify-center rounded-2xl ${feat.tileClass}`}>
                     <Icon className="h-5.5 w-5.5" aria-hidden="true" />
                   </span>
                   <h3 className="text-[17px] font-bold tracking-[-0.015em] text-[#061b12]">
@@ -704,93 +785,138 @@ export default function OptionTwoDrime() {
           </div>
         </section>
 
-        {/* 6. THREE PASTEL TESTIMONIAL CARDS (Mint, Blush Lavender, Electric Lime) */}
-        <section className="mx-auto max-w-[1120px] px-4 sm:px-8 py-12 sm:py-20">
+        {/* 6. THREE PASTEL TESTIMONIAL CARDS (Mobile Snap Carousel · Desktop 3-Col Grid) */}
+        <section className="mx-auto max-w-[1120px] px-4 sm:px-8 py-10 sm:py-20">
           <ScrollReveal>
-            <h2 className="drime-display text-center text-[clamp(1.9rem,5vw,2.9rem)] text-[#061b12]">
+            <h2 className="drime-display text-center text-[clamp(1.8rem,5vw,2.9rem)] text-[#061b12]">
               People are switching to Mandoob
             </h2>
           </ScrollReveal>
 
-          <div className="mt-10 sm:mt-12 grid gap-5 sm:gap-6 md:grid-cols-3 items-stretch">
+          <div
+            ref={testimonialRef}
+            onScroll={(e) => {
+              const el = e.currentTarget;
+              const width = el.clientWidth * 0.85 || 1;
+              const next = Math.min(TESTIMONIALS.length - 1, Math.max(0, Math.round(el.scrollLeft / width)));
+              if (next !== activeTestimonial) {
+                setActiveTestimonial(next);
+              }
+            }}
+            className="no-scrollbar mt-8 sm:mt-12 -mx-4 px-4 flex overflow-x-auto snap-x snap-mandatory gap-4 pb-2 md:mx-0 md:px-0 md:pb-0 md:grid md:grid-cols-3 md:gap-6 md:overflow-visible items-stretch"
+          >
             {TESTIMONIALS.map((t, idx) => (
-              <ScrollReveal key={t.handle} delay={idx * 70} className="flex">
+              <div
+                key={t.handle}
+                className="w-[84%] max-w-[330px] shrink-0 snap-center md:w-auto md:max-w-none md:shrink flex"
+              >
                 <article
-                  className={`${t.cardClass} hover-lift w-full rounded-[22px] p-6 sm:p-8 flex flex-col justify-between min-h-[250px] sm:min-h-[290px] text-left`}
+                  className={`${t.cardClass} hover-lift w-full rounded-[22px] p-6 sm:p-8 flex flex-col justify-between min-h-[240px] sm:min-h-[290px] text-left`}
                 >
                   <div>
                     <img
                       src={t.avatar}
                       alt={`${t.handle} portrait`}
                       referrerPolicy="no-referrer"
-                      className="h-12 w-12 rounded-full object-cover ring-2 ring-white/90 mb-5 shadow-xs"
+                      className="h-11 w-11 sm:h-12 sm:w-12 rounded-full object-cover ring-2 ring-white/90 mb-4 sm:mb-5 shadow-xs"
                     />
-                    <blockquote className="text-[17px] sm:text-[18px] font-semibold leading-[1.35] tracking-[-0.02em] text-[#061b12]">
+                    <blockquote className="text-[16px] sm:text-[18px] font-semibold leading-[1.38] tracking-[-0.02em] text-[#061b12]">
                       {t.quote}
                     </blockquote>
                   </div>
 
-                  <div className="mt-7 pt-4 border-t border-black/8">
+                  <div className="mt-6 pt-4 border-t border-black/8">
                     <p className="text-[13px] font-bold text-[#061b12]">{t.handle}</p>
                     <p className="text-[11.5px] text-[#3c5045]">{t.role}</p>
                   </div>
                 </article>
-              </ScrollReveal>
+              </div>
             ))}
           </div>
+
+          {/* Mobile carousel indicator dots */}
+          <div className="mt-4 flex md:hidden items-center justify-center gap-2" aria-label="Testimonial slides">
+            {TESTIMONIALS.map((t, idx) => (
+              <button
+                key={t.handle}
+                type="button"
+                aria-label={`View quote ${idx + 1}`}
+                aria-pressed={activeTestimonial === idx}
+                onClick={() => {
+                  setActiveTestimonial(idx);
+                  const container = testimonialRef.current;
+                  if (container) {
+                    const card = container.children[idx] as HTMLElement | undefined;
+                    card?.scrollIntoView({behavior: 'smooth', inline: 'center', block: 'nearest'});
+                  }
+                }}
+                className={`h-2 rounded-full transition-all cursor-pointer ${
+                  activeTestimonial === idx ? 'w-6 bg-[#061b12]' : 'w-2 bg-[#c7d6cc]'
+                }`}
+              />
+            ))}
+          </div>
+
           <p className="mt-4 text-center text-[11px] text-[#6d7f76]">
             Illustrative placeholder testimonials — replace with verified courier client quotes.
           </p>
         </section>
 
-        {/* 7. SOFT MINT-AQUA ROUNDED INTEGRATION BAND */}
-        <section id="drime-integrations" className="mx-auto max-w-[1120px] px-4 sm:px-8 pt-8 pb-16 sm:pb-24 scroll-mt-16">
-          <ScrollReveal className="rounded-[24px] sm:rounded-[28px] bg-[#c8f7ec] px-5 py-12 sm:px-14 sm:py-16 text-center">
+        {/* 7. SOFT MINT-AQUA ROUNDED INTEGRATION BAND (+/- Accordion Cards) */}
+        <section id="drime-integrations" className="mx-auto max-w-[1120px] px-4 sm:px-8 pt-6 pb-14 sm:pb-24 scroll-mt-16">
+          <ScrollReveal className="rounded-[24px] sm:rounded-[28px] bg-[#c8f7ec] px-4 py-10 sm:px-14 sm:py-16 text-center">
             <p className="text-[11px] font-semibold tracking-[0.06em] text-[#176550]">
               Connected ecosystem
             </p>
-            <h2 className="drime-display mt-2.5 text-[clamp(1.75rem,4.8vw,2.75rem)] text-[#061b12]">
+            <h2 className="drime-display mt-2 text-[clamp(1.7rem,4.8vw,2.75rem)] text-[#061b12]">
               Connect Mandoob with your store &amp; tools
             </h2>
-            <p className="mx-auto mt-3 max-w-xl text-[13.5px] sm:text-[14px] leading-[1.6] text-[#265649]">
+            <p className="mx-auto mt-2.5 max-w-xl text-[13.5px] sm:text-[14px] leading-[1.6] text-[#265649]">
               Sync e-commerce orders, automate customer WhatsApp messages, route efficiently, and export clean COD ledgers without switching tabs.
             </p>
 
-            <div className="mt-9 sm:mt-10 grid gap-4 md:grid-cols-2 text-left">
+            <div className="mt-7 sm:mt-10 grid gap-3 sm:gap-4 md:grid-cols-2 text-left">
               {INTEGRATIONS.map((item, idx) => {
                 const Icon = item.icon;
                 const isOpen = openIntegration === idx;
                 return (
                   <div
                     key={item.title}
-                    className="rounded-2xl bg-white/88 backdrop-blur-xs border border-white px-4 sm:px-5 py-4 shadow-[0_8px_22px_-16px_rgba(4,36,23,0.18)]"
+                    className="rounded-2xl bg-white/92 backdrop-blur-xs border border-white px-4 sm:px-5 py-3.5 sm:py-4 shadow-[0_8px_22px_-16px_rgba(4,36,23,0.18)]"
                   >
                     <button
                       type="button"
                       onClick={() => setOpenIntegration(isOpen ? null : idx)}
                       aria-expanded={isOpen}
-                      className="flex w-full items-center justify-between gap-3 sm:gap-4 text-left cursor-pointer"
+                      className="flex min-h-[48px] w-full items-center justify-between gap-3 sm:gap-4 text-left cursor-pointer"
                     >
-                      <div className="flex items-start gap-3 sm:gap-3.5">
+                      <div className="flex items-start gap-3 sm:gap-3.5 min-w-0">
                         <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#e3faf4] text-[#0f766e]">
                           <Icon className="h-5 w-5" aria-hidden="true" />
                         </span>
-                        <div>
+                        <div className="min-w-0">
                           <h3 className="text-[14.5px] sm:text-[15px] font-bold text-[#061b12]">{item.title}</h3>
-                          <p className="mt-0.5 text-[12.5px] leading-[1.5] text-[#456358]">{item.desc}</p>
+                          <p className="mt-0.5 text-[12.5px] leading-[1.45] text-[#456358] line-clamp-2 sm:line-clamp-none">
+                            {item.desc}
+                          </p>
                         </div>
                       </div>
                       <span
-                        className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#e3faf4] text-[#061b12] transition-all duration-300 ${
-                          isOpen ? 'rotate-45 bg-[#3be057]' : ''
+                        className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full transition-colors duration-200 ${
+                          isOpen ? 'bg-[#061b12] text-[#dfff70]' : 'bg-[#e3faf4] text-[#061b12]'
                         }`}
+                        aria-hidden="true"
                       >
-                        <Plus className="h-4 w-4" aria-hidden="true" />
+                        {isOpen ? (
+                          <Minus className="h-4 w-4 stroke-[2.5]" />
+                        ) : (
+                          <Plus className="h-4 w-4 stroke-[2.5]" />
+                        )}
                       </span>
                     </button>
                     <div className="accordion-panel" data-open={isOpen}>
                       <div className="accordion-inner">
-                        <p className="mt-3 pt-3 border-t border-[#d8efe8] text-[12.5px] leading-[1.6] text-[#285042]">
+                        <p className="mt-2.5 pt-2.5 border-t border-[#d8efe8] text-[12.5px] leading-[1.6] text-[#285042]">
                           {item.detail}
                         </p>
                       </div>
@@ -802,13 +928,13 @@ export default function OptionTwoDrime() {
           </ScrollReveal>
         </section>
 
-        {/* 8. CLEAN 3-TIER PRICING SECTION (Matching Option 01 business data) */}
-        <section id="drime-pricing" className="mx-auto max-w-[1120px] px-4 sm:px-8 pb-20 sm:pb-28 scroll-mt-16">
-          <ScrollReveal className="text-center max-w-xl mx-auto mb-10 sm:mb-12">
+        {/* 8. CLEAN 3-TIER PRICING SECTION (Featured tier first on mobile) */}
+        <section id="drime-pricing" className="mx-auto max-w-[1120px] px-4 sm:px-8 pb-16 sm:pb-28 scroll-mt-16">
+          <ScrollReveal className="text-center max-w-xl mx-auto mb-8 sm:mb-12">
             <p className="text-[11px] font-semibold tracking-[0.06em] text-[#5c7266]">
               Transparent plans
             </p>
-            <h2 className="drime-display mt-2 text-[clamp(1.85rem,5vw,2.75rem)] text-[#061b12]">
+            <h2 className="drime-display mt-2 text-[clamp(1.8rem,5vw,2.75rem)] text-[#061b12]">
               Simple pricing that scales with volume
             </h2>
             <p className="mt-2.5 text-[13.5px] text-[#566b60]">
@@ -816,23 +942,32 @@ export default function OptionTwoDrime() {
             </p>
           </ScrollReveal>
 
-          <div className="grid gap-5 sm:gap-6 md:grid-cols-3 items-stretch text-left">
+          <div className="grid gap-4 sm:gap-6 md:grid-cols-3 items-stretch text-left">
             {PRICING_TIERS.map((tier, idx) => (
-              <ScrollReveal key={tier.name} delay={idx * 60} className="flex">
+              <ScrollReveal
+                key={tier.name}
+                delay={idx * 60}
+                className={`flex ${tier.featured ? 'order-first md:order-none' : ''}`}
+              >
                 <div
-                  className={`hover-lift w-full rounded-[22px] p-6 sm:p-7 flex flex-col justify-between ${
+                  className={`hover-lift w-full rounded-[22px] p-5 sm:p-7 flex flex-col justify-between ${
                     tier.featured
                       ? 'bg-[#dcff73] border border-[#b9eb4f] shadow-[0_18px_40px_-22px_rgba(4,36,23,0.28)]'
                       : 'bg-[#f6faf7] border border-[#e3ece5]'
                   }`}
                 >
                   <div>
-                    <h3 className="text-[15px] font-bold text-[#061b12]">{tier.name}</h3>
-                    <p className="drime-display mt-2 text-[42px] leading-none tabular-nums text-[#061b12]">
+                    <div className="flex items-center justify-between gap-2">
+                      <h3 className="text-[15px] font-bold text-[#061b12]">{tier.name}</h3>
+                      {tier.featured ? (
+                        <span className="text-[11px] font-semibold text-[#1e462d]">Popular</span>
+                      ) : null}
+                    </div>
+                    <p className="drime-display mt-2 text-[38px] sm:text-[42px] leading-none tabular-nums text-[#061b12]">
                       {tier.price}
                     </p>
                     <p className="mt-2 text-xs text-[#4b6055]">{tier.note}</p>
-                    <ul className="mt-6 pt-5 border-t border-black/10 space-y-2.5 text-[13px] text-[#284032]">
+                    <ul className="mt-5 sm:mt-6 pt-4 sm:pt-5 border-t border-black/10 space-y-2.5 text-[13px] text-[#284032]">
                       {tier.items.map((item) => (
                         <li key={item} className="flex items-start gap-2">
                           <Check className="h-4 w-4 text-[#15803d] shrink-0 mt-0.5" aria-hidden="true" />
@@ -845,7 +980,7 @@ export default function OptionTwoDrime() {
                   <button
                     type="button"
                     onClick={openDemo}
-                    className={`mt-8 w-full min-h-[44px] rounded-lg py-2.5 text-[13px] font-semibold transition-colors cursor-pointer ${
+                    className={`mt-6 sm:mt-8 w-full min-h-[48px] sm:min-h-[44px] rounded-xl sm:rounded-lg py-2.5 text-[13.5px] sm:text-[13px] font-semibold transition-colors cursor-pointer ${
                       tier.featured
                         ? 'bg-[#042417] text-[#dfff70] hover:bg-[#0b3826]'
                         : 'bg-white border border-[#d6e2d9] text-[#061b12] hover:bg-[#edf5ef]'
@@ -880,13 +1015,13 @@ export default function OptionTwoDrime() {
             </div>
           </ScrollReveal>
 
-          {/* 2-Column Dark Translucent FAQ Accordion */}
-          <section id="drime-faq" className="mx-auto max-w-[1120px] px-4 sm:px-8 pb-24 sm:pb-36 scroll-mt-16 text-left">
+          {/* 2-Column Dark Translucent FAQ +/- Accordion */}
+          <section id="drime-faq" className="mx-auto max-w-[1120px] px-4 sm:px-8 pb-16 sm:pb-36 scroll-mt-16 text-left">
             <ScrollReveal>
-              <span className="inline-flex items-center rounded-full bg-[#3be057] px-3 py-1 text-[11px] font-bold text-[#032417]">
+              <p className="text-[11.5px] font-semibold tracking-[0.02em] text-[#83ef92]">
                 Built for courier companies &amp; 3PL fleets
-              </span>
-              <h2 className="drime-display mt-4 text-[clamp(1.85rem,5vw,2.85rem)] text-white">
+              </p>
+              <h2 className="drime-display mt-2.5 text-[clamp(1.8rem,5vw,2.85rem)] text-white">
                 Find the answers that you need
               </h2>
               <p className="mt-2 text-[14px] text-[#a7c6b6]">
@@ -894,34 +1029,48 @@ export default function OptionTwoDrime() {
               </p>
             </ScrollReveal>
 
-            <div className="mt-9 sm:mt-10 grid gap-3.5 md:grid-cols-2 items-start">
+            <div className="mt-8 sm:mt-10 grid gap-3 sm:gap-3.5 md:grid-cols-2 items-start">
               {[FAQ_LEFT, FAQ_RIGHT].map((col, colIdx) => (
-                <div key={colIdx} className="space-y-3.5">
+                <div key={colIdx} className="space-y-3 sm:space-y-3.5">
                   {col.map((item, idx) => {
                     const id = `${colIdx === 0 ? 'L' : 'R'}-${idx}`;
                     const isOpen = openFaq === id;
                     return (
                       <div
                         key={id}
-                        className="rounded-xl border border-white/12 bg-[#083020]/75 backdrop-blur-xs overflow-hidden"
+                        className={`rounded-xl border transition-colors overflow-hidden backdrop-blur-xs ${
+                          isOpen
+                            ? 'border-[#3be057]/45 bg-[#0b3d28]/90'
+                            : 'border-white/12 bg-[#083020]/75'
+                        }`}
                       >
                         <button
                           type="button"
                           onClick={() => setOpenFaq(isOpen ? '' : id)}
                           aria-expanded={isOpen}
-                          className="flex min-h-[52px] w-full items-center justify-between gap-4 px-4 sm:px-5 py-3.5 sm:py-4 text-left cursor-pointer"
+                          className="flex min-h-[56px] w-full items-center justify-between gap-3.5 px-4 sm:px-5 py-3.5 sm:py-4 text-left cursor-pointer"
                         >
-                          <span className="text-[13.5px] font-semibold text-white">{item.q}</span>
-                          <ChevronDown
-                            className={`h-4 w-4 shrink-0 text-[#9dc2b0] transition-transform duration-300 ${
-                              isOpen ? 'rotate-180 text-[#3be057]' : ''
+                          <span className="text-[13.5px] sm:text-[14px] font-semibold leading-snug text-white">
+                            {item.q}
+                          </span>
+                          <span
+                            className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full border transition-colors duration-200 ${
+                              isOpen
+                                ? 'border-[#3be057] bg-[#3be057] text-[#032417]'
+                                : 'border-white/20 bg-white/8 text-white'
                             }`}
                             aria-hidden="true"
-                          />
+                          >
+                            {isOpen ? (
+                              <Minus className="h-3.5 w-3.5 stroke-[2.5]" />
+                            ) : (
+                              <Plus className="h-3.5 w-3.5 stroke-[2.5]" />
+                            )}
+                          </span>
                         </button>
                         <div className="accordion-panel" data-open={isOpen}>
                           <div className="accordion-inner">
-                            <p className="px-4 sm:px-5 pb-4 text-[13px] leading-[1.6] text-[#bfd9cb]">
+                            <p className="px-4 sm:px-5 pb-4 text-[13px] leading-[1.6] text-[#c7e0d2]">
                               {item.a}
                             </p>
                           </div>
@@ -934,11 +1083,11 @@ export default function OptionTwoDrime() {
             </div>
           </section>
 
-          {/* 10. ACID CHARTREUSE LIME 6-COLUMN FOOTER */}
-          <footer className="mx-auto max-w-[1260px] px-5 sm:px-10 pt-10 pb-24 sm:pb-24 text-[#062417] text-left">
-            <div className="mb-10 flex items-center justify-between flex-wrap gap-4">
+          {/* 10. ACID CHARTREUSE LIME FOOTER (Mobile +/- Accordions · Desktop 6-Column Grid) */}
+          <footer className="mx-auto max-w-[1260px] px-5 sm:px-10 pt-10 pb-20 sm:pb-24 text-[#062417] text-left">
+            <div className="mb-8 sm:mb-10 flex items-center justify-between flex-wrap gap-4">
               <div className="flex flex-col gap-2">
-                <DrimeCloverMark className="h-9 w-9 text-[#062417]" />
+                <DrimeCloverMark className="h-8 w-8 sm:h-9 sm:w-9 text-[#062417]" />
                 <p className="text-[12px] font-medium text-[#1e462d]">
                   The complete courier platform for your fleet.
                 </p>
@@ -946,13 +1095,60 @@ export default function OptionTwoDrime() {
               <button
                 type="button"
                 onClick={openDemo}
-                className="inline-flex min-h-[42px] items-center gap-1.5 rounded-lg bg-[#062417] px-4 py-2 text-[12.5px] font-semibold text-[#dfff70] hover:bg-[#0c3926] transition-colors cursor-pointer"
+                className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg bg-[#062417] px-4 py-2 text-[12.5px] font-semibold text-[#dfff70] hover:bg-[#0c3926] transition-colors cursor-pointer"
               >
                 Book a demo <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
               </button>
             </div>
 
-            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-7 sm:gap-8 text-[12px]">
+            {/* Mobile +/- Accordion Footer */}
+            <div className="sm:hidden divide-y divide-[#062417]/15 border-y border-[#062417]/15 text-[13px]">
+              {FOOTER_COLUMNS.map((col) => {
+                const isOpen = openFooterCol === col.title;
+                return (
+                  <div key={col.title}>
+                    <button
+                      type="button"
+                      onClick={() => setOpenFooterCol(isOpen ? '' : col.title)}
+                      aria-expanded={isOpen}
+                      className="flex min-h-[50px] w-full items-center justify-between py-2 text-left cursor-pointer"
+                    >
+                      <span className="font-bold text-[#041f14]">{col.title}</span>
+                      <span
+                        className="flex h-7 w-7 items-center justify-center rounded-full border border-[#062417]/20 text-[#041f14]"
+                        aria-hidden="true"
+                      >
+                        {isOpen ? (
+                          <Minus className="h-3.5 w-3.5 stroke-[2.5]" />
+                        ) : (
+                          <Plus className="h-3.5 w-3.5 stroke-[2.5]" />
+                        )}
+                      </span>
+                    </button>
+                    <div className="accordion-panel" data-open={isOpen}>
+                      <div className="accordion-inner">
+                        <ul className="grid grid-cols-2 gap-x-4 gap-y-2.5 pb-4 text-[12.5px] text-[#1d452c]">
+                          {col.links.map((label) => (
+                            <li key={label}>
+                              <button
+                                type="button"
+                                onClick={openDemo}
+                                className="min-h-[32px] hover:text-[#041f14] text-left cursor-pointer"
+                              >
+                                {label}
+                              </button>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+
+            {/* Tablet / Desktop 6-Column Footer */}
+            <div className="hidden sm:grid sm:grid-cols-3 lg:grid-cols-6 gap-8 text-[12px]">
               {FOOTER_COLUMNS.map((col) => (
                 <div key={col.title}>
                   <h3 className="font-bold text-[#041f14] mb-3">{col.title}</h3>
@@ -973,7 +1169,7 @@ export default function OptionTwoDrime() {
               ))}
             </div>
 
-            <div className="mt-12 sm:mt-14 pt-6 border-t border-[#062417]/12 flex flex-wrap items-center justify-between gap-4 text-[11px] font-medium text-[#1e462d]">
+            <div className="mt-10 sm:mt-14 pt-6 border-t border-[#062417]/12 flex flex-wrap items-center justify-between gap-4 text-[11px] font-medium text-[#1e462d]">
               <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
                 <span>Terms of Service</span>
                 <span>Privacy Policy</span>
@@ -986,7 +1182,7 @@ export default function OptionTwoDrime() {
                 <button
                   type="button"
                   onClick={() => setLang((prev) => (prev === 'English' ? 'العربية' : 'English'))}
-                  className="inline-flex min-h-[34px] items-center gap-1.5 rounded-full border border-[#062417]/20 bg-white/35 px-3 py-1 text-[11px] font-semibold text-[#062417] hover:bg-white/60 transition-colors cursor-pointer"
+                  className="inline-flex min-h-[36px] items-center gap-1.5 rounded-full border border-[#062417]/20 bg-white/35 px-3 py-1 text-[11px] font-semibold text-[#061b12] hover:bg-white/60 transition-colors cursor-pointer"
                 >
                   <Globe className="h-3 w-3" aria-hidden="true" />
                   <span>{lang}</span>
