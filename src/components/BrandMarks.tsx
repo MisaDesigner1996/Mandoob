@@ -249,7 +249,7 @@ export function SmallTileLogos() {
       {tiles.map((t) => (
         <div
           key={t.id}
-          className="flex h-12 items-center justify-center rounded-md border border-rule/80 bg-[#faf9f7] px-2 select-none"
+          className="flex h-12 items-center justify-center rounded-md border border-rule/80 bg-[#f7f7f7] px-2 select-none"
         >
           {t.node}
         </div>
@@ -307,8 +307,8 @@ export function QuoteCardLogo({variant}: {variant: 'metro' | 'gulf' | 'cedar' | 
 
 /* 4 Tapered G2-style Leader Award Shield Ribbons */
 const BADGES = [
-  {label: 'Momentum\nLeader', season: 'WINTER 2026', ribbon: '#e85d24', accent: '#f5b041'},
-  {label: 'Leader', season: 'WINTER 2026', ribbon: '#f25533', accent: '#ff9676'},
+  {label: 'Momentum\nLeader', season: 'WINTER 2026', ribbon: '#141414', accent: '#f5b041'},
+  {label: 'Leader', season: 'WINTER 2026', ribbon: '#feee00', accent: '#f5e100'},
   {label: 'Best\nSupport', season: 'WINTER 2026', ribbon: '#0d7e8a', accent: '#62c4cc'},
   {label: 'Fastest\nOnboarding', season: 'WINTER 2026', ribbon: '#0e6e46', accent: '#58c091'},
 ];
@@ -323,7 +323,7 @@ export function AwardShieldRow() {
             <path
               d="M10 10 H102 V86 L56 118 L10 86 Z"
               fill="#ffffff"
-              stroke="#dcd8cf"
+              stroke="#e0e0e0"
               strokeWidth="1.5"
             />
             {/* Inner colored border notch */}
@@ -335,7 +335,7 @@ export function AwardShieldRow() {
               strokeOpacity="0.28"
             />
             {/* Top ribbon header */}
-            <path d="M10 10 H102 V30 H10 Z" fill="#f7f5f0" />
+            <path d="M10 10 H102 V30 H10 Z" fill="#f5f5f5" />
             <rect x="10" y="10" width="92" height="2" fill={badge.ribbon} />
             {/* Small emblem badge top-right */}
             <circle cx="91" cy="20" r="6" fill={badge.ribbon} />
@@ -354,7 +354,7 @@ export function AwardShieldRow() {
             <text
               x="18"
               y="23"
-              fill="#6e6961"
+              fill="#595959"
               fontSize="6.5"
               fontWeight="700"
               letterSpacing="0.06em"
