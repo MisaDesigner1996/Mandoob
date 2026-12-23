@@ -71,6 +71,24 @@ import {
   QuickMessagesView,
   WebhooksView,
 } from './components/admin/comms/CommunicationViews';
+import {
+  CompanyProfileView,
+  ProjectSettingsView,
+} from './components/admin/platform/GeneralSettingsViews';
+import {
+  AppsCustomizationView,
+  BrandingView,
+  CustomFieldsView,
+  LanguagesView,
+  TagsView,
+} from './components/admin/platform/CustomizationAndDataViews';
+import { IntegrationCategoryView } from './components/admin/platform/IntegrationsView';
+import {
+  GroupsView,
+  SecurityWhitelistView,
+  UsersView,
+} from './components/admin/platform/UsersAndAccessViews';
+import type { IntegrationCategoryId } from './data/platformSettingsStore';
 import { DispatcherConsole } from './components/dispatcher/DispatcherConsole';
 import { ModuleBlueprintView } from './components/ModuleBlueprintView';
 import { NavIcon } from './components/NavIcon';
@@ -345,6 +363,7 @@ function MandoobShellInner({ onBackToLanding }: MandoobAppProps) {
       window.localStorage.removeItem('mandoob_operations_setup_v1');
       window.localStorage.removeItem('mandoob_pricing_data_v1');
       window.localStorage.removeItem('mandoob_comms_data_v1');
+      window.localStorage.removeItem('mandoob_platform_settings_v1');
     } catch {
       // Ignore
     }
@@ -1063,6 +1082,98 @@ function MandoobShellInner({ onBackToLanding }: MandoobAppProps) {
 
           {state.activeAdminPage === 'comm-quick' && (
             <QuickMessagesView
+              language={state.language}
+              onBackHome={() => navigateAdmin('home')}
+            />
+          )}
+
+          {state.activeAdminPage === 'company-profile' && (
+            <CompanyProfileView
+              language={state.language}
+              onBackHome={() => navigateAdmin('home')}
+            />
+          )}
+
+          {state.activeAdminPage === 'project-settings' && (
+            <ProjectSettingsView
+              language={state.language}
+              onBackHome={() => navigateAdmin('home')}
+            />
+          )}
+
+          {state.activeAdminPage === 'apps-customization' && (
+            <AppsCustomizationView
+              language={state.language}
+              onBackHome={() => navigateAdmin('home')}
+            />
+          )}
+
+          {state.activeAdminPage === 'languages' && (
+            <LanguagesView
+              language={state.language}
+              onBackHome={() => navigateAdmin('home')}
+            />
+          )}
+
+          {state.activeAdminPage === 'branding' && (
+            <BrandingView
+              language={state.language}
+              onBackHome={() => navigateAdmin('home')}
+            />
+          )}
+
+          {state.activeAdminPage === 'tags' && (
+            <TagsView
+              language={state.language}
+              onBackHome={() => navigateAdmin('home')}
+            />
+          )}
+
+          {state.activeAdminPage === 'custom-fields' && (
+            <CustomFieldsView
+              language={state.language}
+              onBackHome={() => navigateAdmin('home')}
+            />
+          )}
+
+          {(
+            [
+              'int-pos',
+              'int-maps',
+              'int-email',
+              'int-messaging',
+              'int-payment',
+              'int-voip',
+              'int-masking',
+              'int-crm',
+              'int-support',
+              'int-accounting',
+            ] as const
+          ).includes(state.activeAdminPage as `int-${IntegrationCategoryId}`) && (
+            <IntegrationCategoryView
+              key={state.activeAdminPage}
+              category={state.activeAdminPage.replace('int-', '') as IntegrationCategoryId}
+              language={state.language}
+              onBackHome={() => navigateAdmin('home')}
+            />
+          )}
+
+          {state.activeAdminPage === 'users' && (
+            <UsersView
+              language={state.language}
+              onBackHome={() => navigateAdmin('home')}
+            />
+          )}
+
+          {state.activeAdminPage === 'groups' && (
+            <GroupsView
+              language={state.language}
+              onBackHome={() => navigateAdmin('home')}
+            />
+          )}
+
+          {state.activeAdminPage === 'security' && (
+            <SecurityWhitelistView
               language={state.language}
               onBackHome={() => navigateAdmin('home')}
             />
