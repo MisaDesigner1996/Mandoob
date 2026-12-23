@@ -363,7 +363,7 @@ export const ADMIN_NAV_GROUPS: AdminNavGroup[] = [
         description: 'Define base fares and distance rates per service.',
         iconKey: 'boxes',
         moduleNumber: 8,
-        built: false,
+        built: true,
         breadcrumb: ['Home', 'Settings', 'Pricing & Rates', 'Services'],
       },
       {
@@ -373,7 +373,7 @@ export const ADMIN_NAV_GROUPS: AdminNavGroup[] = [
         description: 'Set pricing multipliers and surcharges per vehicle type.',
         iconKey: 'truck',
         moduleNumber: 8,
-        built: false,
+        built: true,
         breadcrumb: ['Home', 'Settings', 'Pricing & Rates', 'Vehicle Types'],
       },
       {
@@ -383,7 +383,7 @@ export const ADMIN_NAV_GROUPS: AdminNavGroup[] = [
         description: 'Adjust rates by peak hours, weekdays, holidays & distance.',
         iconKey: 'trendingUp',
         moduleNumber: 8,
-        built: false,
+        built: true,
         breadcrumb: ['Home', 'Settings', 'Pricing & Rates', 'Coefficients'],
       },
       {
@@ -393,7 +393,7 @@ export const ADMIN_NAV_GROUPS: AdminNavGroup[] = [
         description: 'Draw pricing polygons separate from operational coverage.',
         iconKey: 'mapPinned',
         moduleNumber: 8,
-        built: false,
+        built: true,
         breadcrumb: ['Home', 'Settings', 'Pricing & Rates', 'Zones'],
       },
       {
@@ -403,7 +403,7 @@ export const ADMIN_NAV_GROUPS: AdminNavGroup[] = [
         description: 'Origin-to-destination fixed fare matrix by service & vehicle.',
         iconKey: 'route',
         moduleNumber: 8,
-        built: false,
+        built: true,
         breadcrumb: ['Home', 'Settings', 'Pricing & Rates', 'Zone Base Fares'],
       },
     ],

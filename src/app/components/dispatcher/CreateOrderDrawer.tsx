@@ -3,7 +3,6 @@ import { Plus, Trash2, X } from 'lucide-react';
 import {
   BAHRAIN_ZONES,
   ZONE_COORDS_MAP,
-  calculateOrderPrice,
   formatBHD,
   type DispatchDriver,
   type DispatchOrder,
@@ -14,6 +13,7 @@ import {
 } from '../../data/mockOperations';
 import { loadCustomersStore } from '../../data/customerStore';
 import { getDriverCommissionRate } from '../../data/orderLifecycle';
+import { computeLiveQuote } from '../../data/pricingStore';
 import type { AppLanguage } from '../../types';
 
 interface CreateOrderDrawerProps {
@@ -98,18 +98,31 @@ export function CreateOrderDrawer({
     return Math.max(2.5, Number((totalPx / 18).toFixed(1)));
   }, [pickupZone, dropoffs]);
 
-  const price = useMemo(
-    () =>
-      calculateOrderPrice({
-        service,
-        vehicleType,
-        distanceKm: estimatedDistance,
-        stopCount: dropoffs.length,
-        codAmount: paymentMethod === 'COD' ? Math.max(0, Number(codAmount) || 0) : 0,
-        commissionRate: getDriverCommissionRate(driverId || undefined),
-      }),
-    [service, vehicleType, estimatedDistance, dropoffs.length, paymentMethod, codAmount, driverId],
-  );
+  const price = useMemo(() => {
+    const q = computeLiveQuote({
+      service,
+      vehicle: vehicleType,
+      distanceKm: estimatedDistance,
+      stopCount: dropoffs.length,
+      originZone: pickupZone,
+      destinationZone: dropoffs[0]?.zone,
+    });
+    const commissionRate = getDriverCommissionRate(driverId || undefined);
+    const platformCommission = Number((q.total * commissionRate).toFixed(3));
+    const driverPayout = Number((q.total - platformCommission).toFixed(3));
+    return {
+      baseFare: q.baseFare,
+      distanceFee: q.distanceFee,
+      vehicleSurcharge: q.vehicleSurcharge,
+      extraStopFee: q.extraStopFee,
+      vat: q.vat,
+      total: q.total,
+      codAmount: paymentMethod === 'COD' ? Math.max(0, Number(codAmount) || 0) : 0,
+      commissionRate,
+      driverPayout,
+      platformCommission,
+    };
+  }, [service, vehicleType, estimatedDistance, dropoffs, pickupZone, paymentMethod, codAmount, driverId]);
 
   if (!open) return null;
 

@@ -48,6 +48,15 @@ import {
   ShipmentLabelView,
   WarehousesView,
 } from './components/admin/operationSetup/LogisticsSetupViews';
+import {
+  PricingServicesView,
+  PricingVehiclesView,
+} from './components/admin/pricing/ServiceVehiclePricingViews';
+import {
+  CoefficientsView,
+  PricingZonesView,
+} from './components/admin/pricing/CoefficientsAndZonesViews';
+import { ZoneBaseFaresView } from './components/admin/pricing/ZoneBaseFaresView';
 import { DispatcherConsole } from './components/dispatcher/DispatcherConsole';
 import { ModuleBlueprintView } from './components/ModuleBlueprintView';
 import { NavIcon } from './components/NavIcon';
@@ -320,6 +329,7 @@ function MandoobShellInner({ onBackToLanding }: MandoobAppProps) {
       window.localStorage.removeItem('mandoob_customers_data_v1');
       window.localStorage.removeItem('mandoob_finance_data_v1');
       window.localStorage.removeItem('mandoob_operations_setup_v1');
+      window.localStorage.removeItem('mandoob_pricing_data_v1');
     } catch {
       // Ignore
     }
@@ -921,6 +931,41 @@ function MandoobShellInner({ onBackToLanding }: MandoobAppProps) {
 
           {state.activeAdminPage === 'warehouses' && (
             <WarehousesView
+              language={state.language}
+              onBackHome={() => navigateAdmin('home')}
+            />
+          )}
+
+          {state.activeAdminPage === 'pricing-services' && (
+            <PricingServicesView
+              language={state.language}
+              onBackHome={() => navigateAdmin('home')}
+            />
+          )}
+
+          {state.activeAdminPage === 'pricing-vehicles' && (
+            <PricingVehiclesView
+              language={state.language}
+              onBackHome={() => navigateAdmin('home')}
+            />
+          )}
+
+          {state.activeAdminPage === 'coefficients' && (
+            <CoefficientsView
+              language={state.language}
+              onBackHome={() => navigateAdmin('home')}
+            />
+          )}
+
+          {state.activeAdminPage === 'pricing-zones' && (
+            <PricingZonesView
+              language={state.language}
+              onBackHome={() => navigateAdmin('home')}
+            />
+          )}
+
+          {state.activeAdminPage === 'zone-base-fares' && (
+            <ZoneBaseFaresView
               language={state.language}
               onBackHome={() => navigateAdmin('home')}
             />
