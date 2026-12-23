@@ -57,6 +57,20 @@ import {
   PricingZonesView,
 } from './components/admin/pricing/CoefficientsAndZonesViews';
 import { ZoneBaseFaresView } from './components/admin/pricing/ZoneBaseFaresView';
+import {
+  MessagesBoxView,
+  SupportTicketsView,
+} from './components/admin/comms/MessagesAndSupportViews';
+import {
+  RecipientAgentView,
+  SocialContactView,
+  SupportSubjectsView,
+} from './components/admin/comms/SupportToolsAndAgentViews';
+import {
+  AutomationTemplatesView,
+  QuickMessagesView,
+  WebhooksView,
+} from './components/admin/comms/CommunicationViews';
 import { DispatcherConsole } from './components/dispatcher/DispatcherConsole';
 import { ModuleBlueprintView } from './components/ModuleBlueprintView';
 import { NavIcon } from './components/NavIcon';
@@ -330,6 +344,7 @@ function MandoobShellInner({ onBackToLanding }: MandoobAppProps) {
       window.localStorage.removeItem('mandoob_finance_data_v1');
       window.localStorage.removeItem('mandoob_operations_setup_v1');
       window.localStorage.removeItem('mandoob_pricing_data_v1');
+      window.localStorage.removeItem('mandoob_comms_data_v1');
     } catch {
       // Ignore
     }
@@ -966,6 +981,88 @@ function MandoobShellInner({ onBackToLanding }: MandoobAppProps) {
 
           {state.activeAdminPage === 'zone-base-fares' && (
             <ZoneBaseFaresView
+              language={state.language}
+              onBackHome={() => navigateAdmin('home')}
+            />
+          )}
+
+          {state.activeAdminPage === 'messages-box' && (
+            <MessagesBoxView
+              language={state.language}
+              onBackHome={() => navigateAdmin('home')}
+            />
+          )}
+
+          {state.activeAdminPage === 'support' && (
+            <SupportTicketsView
+              language={state.language}
+              onBackHome={() => navigateAdmin('home')}
+            />
+          )}
+
+          {state.activeAdminPage === 'social-contact' && (
+            <SocialContactView
+              language={state.language}
+              onBackHome={() => navigateAdmin('home')}
+            />
+          )}
+
+          {state.activeAdminPage === 'support-subjects' && (
+            <SupportSubjectsView
+              language={state.language}
+              onBackHome={() => navigateAdmin('home')}
+            />
+          )}
+
+          {state.activeAdminPage === 'recipient-agent' && (
+            <RecipientAgentView
+              language={state.language}
+              onBackHome={() => navigateAdmin('home')}
+            />
+          )}
+
+          {state.activeAdminPage === 'comm-messaging' && (
+            <AutomationTemplatesView
+              key="comm-sms"
+              channel="sms"
+              title="Messaging"
+              titleAr="الرسائل النصية"
+              language={state.language}
+              onBackHome={() => navigateAdmin('home')}
+            />
+          )}
+
+          {state.activeAdminPage === 'comm-email' && (
+            <AutomationTemplatesView
+              key="comm-email"
+              channel="email"
+              title="Email"
+              titleAr="البريد الآلي"
+              language={state.language}
+              onBackHome={() => navigateAdmin('home')}
+            />
+          )}
+
+          {state.activeAdminPage === 'comm-push' && (
+            <AutomationTemplatesView
+              key="comm-push"
+              channel="push"
+              title="Push Notifications"
+              titleAr="الإشعارات الفورية"
+              language={state.language}
+              onBackHome={() => navigateAdmin('home')}
+            />
+          )}
+
+          {state.activeAdminPage === 'comm-webhooks' && (
+            <WebhooksView
+              language={state.language}
+              onBackHome={() => navigateAdmin('home')}
+            />
+          )}
+
+          {state.activeAdminPage === 'comm-quick' && (
+            <QuickMessagesView
               language={state.language}
               onBackHome={() => navigateAdmin('home')}
             />
