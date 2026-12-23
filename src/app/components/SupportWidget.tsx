@@ -29,7 +29,7 @@ export function SupportWidget() {
   };
 
   return (
-    <div className="fixed bottom-16 right-4 sm:bottom-5 sm:right-5 z-40">
+    <div className="fixed bottom-16 end-4 sm:bottom-5 sm:end-5 z-40">
       {open && (
         <div
           role="dialog"
@@ -60,7 +60,7 @@ export function SupportWidget() {
                 pushToast({ type: 'info', title: 'Setup walkthrough requested', description: 'Pick a time in Bahrain (AST) with our onboarding specialist.' });
                 setOpen(false);
               }}
-              className="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-lg border border-[#e3e9f4] text-left text-xs font-medium text-[#001036] hover:bg-[#f4f7fc] transition-colors cursor-pointer"
+              className="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-lg border border-[#e3e9f4] text-start text-xs font-medium text-[#001036] hover:bg-[#f4f7fc] transition-colors cursor-pointer"
             >
               <Calendar className="w-4 h-4 text-[#52658a] shrink-0" aria-hidden="true" />
               Schedule an onboarding call
@@ -71,7 +71,7 @@ export function SupportWidget() {
                 pushToast({ type: 'info', title: 'Help center opened', description: 'Browse setup guides for Dispatching, Zones, and Billing.' });
                 setOpen(false);
               }}
-              className="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-lg border border-[#e3e9f4] text-left text-xs font-medium text-[#001036] hover:bg-[#f4f7fc] transition-colors cursor-pointer"
+              className="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-lg border border-[#e3e9f4] text-start text-xs font-medium text-[#001036] hover:bg-[#f4f7fc] transition-colors cursor-pointer"
             >
               <BookOpen className="w-4 h-4 text-[#52658a] shrink-0" aria-hidden="true" />
               Browse operator guides
@@ -109,7 +109,7 @@ export function SupportWidget() {
         onClick={() => setOpen((o) => !o)}
         aria-expanded={open}
         aria-label={open ? 'Close support menu' : 'Open Mandoob support'}
-        className="ml-auto w-12 h-12 rounded-full bg-[#001036] text-[#7bfa00] flex items-center justify-center shadow-[0_12px_28px_-8px_rgba(0,16,54,0.45)] hover:bg-[#0b1f4d] transition-transform hover:scale-105 cursor-pointer"
+        className="ms-auto w-12 h-12 rounded-full bg-[#001036] text-[#7bfa00] flex items-center justify-center shadow-[0_12px_28px_-8px_rgba(0,16,54,0.45)] hover:bg-[#0b1f4d] transition-transform hover:scale-105 cursor-pointer"
       >
         {open ? <X className="w-5 h-5" /> : <MessageSquare className="w-5 h-5" />}
       </button>

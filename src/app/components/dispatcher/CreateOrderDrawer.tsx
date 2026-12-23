@@ -12,9 +12,25 @@ import {
   type VehicleType,
 } from '../../data/mockOperations';
 import { loadCustomersStore } from '../../data/customerStore';
+import { loadOperationSetupStore } from '../../data/operationSetupStore';
+import { loadPlatformSettingsStore } from '../../data/platformSettingsStore';
+import { schematicToLatLng } from '../../data/bahrainGeo';
 import { getDriverCommissionRate } from '../../data/orderLifecycle';
 import { computeLiveQuote } from '../../data/pricingStore';
 import type { AppLanguage } from '../../types';
+
+function haversineKm(a: [number, number], b: [number, number]): number {
+  const toRad = (deg: number) => (deg * Math.PI) / 180;
+  const R = 6371;
+  const dLat = toRad(b[0] - a[0]);
+  const dLng = toRad(b[1] - a[1]);
+  const sinLat = Math.sin(dLat / 2);
+  const sinLng = Math.sin(dLng / 2);
+  const h =
+    sinLat * sinLat +
+    Math.cos(toRad(a[0])) * Math.cos(toRad(b[0])) * sinLng * sinLng;
+  return 2 * R * Math.asin(Math.min(1, Math.sqrt(h)));
+}
 
 interface CreateOrderDrawerProps {
   open: boolean;
@@ -42,6 +58,24 @@ export function CreateOrderDrawer({
   const isAr = language === 'ar';
 
   const liveCustomers = useMemo(() => (open ? loadCustomersStore() : []), [open]);
+  const liveZones = useMemo(() => {
+    if (!open) return BAHRAIN_ZONES.map((z) => ({ id: z.id, name: z.name, x: z.x, y: z.y }));
+    const active = loadOperationSetupStore().zones.filter((z) => z.active);
+    if (active.length === 0) {
+      return BAHRAIN_ZONES.map((z) => ({ id: z.id, name: z.name, x: z.x, y: z.y }));
+    }
+    return active.map((z) => ({ id: z.id, name: z.name, x: z.centerX, y: z.centerY }));
+  }, [open]);
+  const maxDropoffs = useMemo(
+    () => (open ? Math.max(1, loadPlatformSettingsStore().appsConfig.maxDropoffsPerOrder || 10) : 10),
+    [open],
+  );
+
+  const resolveZoneCoords = (zoneName: string) => {
+    const live = liveZones.find((z) => z.name === zoneName);
+    if (live) return { x: live.x, y: live.y, zone: live.name };
+    return ZONE_COORDS_MAP[zoneName] ?? { x: 430, y: 185, zone: zoneName };
+  };
 
   const [customerMode, setCustomerMode] = useState<'existing' | 'new'>('existing');
   const [selectedCustomerName, setSelectedCustomerName] = useState(
@@ -86,17 +120,34 @@ export function CreateOrderDrawer({
     return () => document.removeEventListener('keydown', onKey);
   }, [open, onClose]);
 
+  useEffect(() => {
+    if (!open) return;
+    if (
+      liveCustomers.length > 0 &&
+      !liveCustomers.some((c) => c.name === selectedCustomerName)
+    ) {
+      setSelectedCustomerName(liveCustomers[0].name);
+    }
+  }, [open, liveCustomers, selectedCustomerName]);
+
   const estimatedDistance = useMemo(() => {
-    const p = ZONE_COORDS_MAP[pickupZone] ?? { x: 430, y: 185, zone: pickupZone };
-    let prev = p;
-    let totalPx = 0;
+    const resolve = (zoneName: string) => {
+      const live = liveZones.find((z) => z.name === zoneName);
+      if (live) return { x: live.x, y: live.y, zone: live.name };
+      return ZONE_COORDS_MAP[zoneName] ?? { x: 430, y: 185, zone: zoneName };
+    };
+    const p = resolve(pickupZone);
+    let prev = schematicToLatLng(p.x, p.y, p.zone);
+    let totalKm = 0;
     dropoffs.forEach((d) => {
-      const next = ZONE_COORDS_MAP[d.zone] ?? { x: 520, y: 245, zone: d.zone };
-      totalPx += Math.hypot(next.x - prev.x, next.y - prev.y);
+      const nextPt = resolve(d.zone);
+      const next = schematicToLatLng(nextPt.x, nextPt.y, nextPt.zone);
+      // Road-routing factor ~1.25x straight-line Haversine distance
+      totalKm += haversineKm(prev, next) * 1.25;
       prev = next;
     });
-    return Math.max(2.5, Number((totalPx / 18).toFixed(1)));
-  }, [pickupZone, dropoffs]);
+    return Math.max(1.5, Number(totalKm.toFixed(1)));
+  }, [pickupZone, dropoffs, liveZones]);
 
   const price = useMemo(() => {
     const q = computeLiveQuote({
@@ -116,6 +167,7 @@ export function CreateOrderDrawer({
       vehicleSurcharge: q.vehicleSurcharge,
       extraStopFee: q.extraStopFee,
       vat: q.vat,
+      vatPercent: q.vatPercent,
       total: q.total,
       codAmount: paymentMethod === 'COD' ? Math.max(0, Number(codAmount) || 0) : 0,
       commissionRate,
@@ -127,11 +179,24 @@ export function CreateOrderDrawer({
   if (!open) return null;
 
   const handleAddStop = () => {
+    if (dropoffs.length >= maxDropoffs) {
+      setError(
+        isAr
+          ? `الحد الأقصى لنقاط التسليم في الطلب الواحد هو ${maxDropoffs} (إعدادات المنصة).`
+          : `Maximum ${maxDropoffs} drop-off stops allowed per order (Platform Settings).`,
+      );
+      return;
+    }
+    setError('');
+    const defaultStopZone =
+      liveZones.find((z) => z.name === 'Seef District')?.name ??
+      liveZones[0]?.name ??
+      'Seef District';
     setDropoffs((prev) => [
       ...prev,
       {
         id: `dr-${Date.now()}`,
-        zone: 'Seef District',
+        zone: defaultStopZone,
         address: '',
         contactName: '',
         contactPhone: '+973 ',
@@ -183,7 +248,7 @@ export function CreateOrderDrawer({
       contactName: pickupContact.trim() || customerName,
       contactPhone: pickupPhone.trim() || customerPhone,
       notes: pickupNotes.trim() || undefined,
-      coords: ZONE_COORDS_MAP[pickupZone] ?? { x: 430, y: 185, zone: pickupZone },
+      coords: resolveZoneCoords(pickupZone),
     };
 
     const dropoffStops: OrderStop[] = dropoffs.map((d, idx) => ({
@@ -193,7 +258,7 @@ export function CreateOrderDrawer({
       zone: d.zone,
       contactName: d.contactName.trim() || 'Recipient',
       contactPhone: d.contactPhone.trim() || '+973 3900 0000',
-      coords: ZONE_COORDS_MAP[d.zone] ?? { x: 520, y: 245, zone: d.zone },
+      coords: resolveZoneCoords(d.zone),
     }));
 
     const newOrder: DispatchOrder = {
@@ -435,7 +500,7 @@ export function CreateOrderDrawer({
                 onChange={(e) => setPickupZone(e.target.value)}
                 className="h-9 px-2.5 rounded-lg border border-[#cfd8e8] bg-white text-xs text-[#001036]"
               >
-                {BAHRAIN_ZONES.map((z) => (
+                {liveZones.map((z) => (
                   <option key={z.id} value={z.name}>
                     {z.name}
                   </option>
@@ -478,12 +543,13 @@ export function CreateOrderDrawer({
           <section className="space-y-2.5">
             <div className="flex items-center justify-between">
               <h3 className="text-xs font-bold uppercase tracking-[0.06em] text-[#001036]">
-                Drop-off Stops ({dropoffs.length})
+                Drop-off Stops ({dropoffs.length}/{maxDropoffs})
               </h3>
               <button
                 type="button"
                 onClick={handleAddStop}
-                className="inline-flex items-center gap-1 text-xs font-semibold text-[#001036] hover:underline cursor-pointer"
+                disabled={dropoffs.length >= maxDropoffs}
+                className="inline-flex items-center gap-1 text-xs font-semibold text-[#001036] hover:underline cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed disabled:no-underline"
               >
                 <Plus className="w-3.5 h-3.5" />
                 Add stop
@@ -516,7 +582,7 @@ export function CreateOrderDrawer({
                     }
                     className="h-9 px-2.5 rounded-lg border border-[#cfd8e8] bg-white text-xs text-[#001036]"
                   >
-                    {BAHRAIN_ZONES.map((z) => (
+                    {liveZones.map((z) => (
                       <option key={z.id} value={z.name}>
                         {z.name}
                       </option>
@@ -653,7 +719,7 @@ export function CreateOrderDrawer({
               </div>
             )}
             <div className="flex items-center justify-between text-[#52658a]">
-              <span>VAT (10%)</span>
+              <span>VAT ({price.vatPercent}%)</span>
               <span className="tabular-nums">{formatBHD(price.vat)}</span>
             </div>
             <div className="pt-2 mt-1 border-t border-[#dce3ef] flex items-center justify-between text-sm font-bold text-[#001036]">

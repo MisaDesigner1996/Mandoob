@@ -367,24 +367,37 @@ export function TagsView({ language, onBackHome }: ViewProps) {
         ))}
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5">
-        {filtered.map((t) => (
-          <div key={t.id} className="rounded-xl bg-white border border-[#dce3ef] p-4 flex flex-col gap-2">
-            <div className="flex items-center justify-between gap-2">
-              <span className="inline-flex items-center gap-2 text-xs font-bold text-[#001036]">
-                <span className="w-3 h-3 rounded-full" style={{ backgroundColor: t.color }} />
-                {t.name}
-              </span>
-              <span className="px-2 py-0.5 rounded bg-[#f4f7fc] text-[10.5px] font-semibold text-[#52658a]">{t.entity}</span>
+      {filtered.length === 0 ? (
+        <div className="rounded-xl bg-white border border-dashed border-[#cfd8e8] p-8 text-center">
+          <p className="text-sm font-semibold text-[#001036]">
+            {isAr ? 'لا توجد وسوم مطابقة' : 'No tags found'}
+          </p>
+          <p className="text-xs text-[#647494] mt-1">
+            {isAr
+              ? 'جرّب تغيير الفلتر أو أنشئ وسماً جديداً.'
+              : 'Try another filter or create a new tag.'}
+          </p>
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5">
+          {filtered.map((t) => (
+            <div key={t.id} className="rounded-xl bg-white border border-[#dce3ef] p-4 flex flex-col gap-2">
+              <div className="flex items-center justify-between gap-2">
+                <span className="inline-flex items-center gap-2 text-xs font-bold text-[#001036]">
+                  <span className="w-3 h-3 rounded-full" style={{ backgroundColor: t.color }} />
+                  {t.name}
+                </span>
+                <span className="px-2 py-0.5 rounded bg-[#f4f7fc] text-[10.5px] font-semibold text-[#52658a]">{t.entity}</span>
+              </div>
+              <p className="text-xs text-[#647494]">{t.description || 'Used for filtering and routing rules'}</p>
+              <div className="pt-2 border-t border-[#eef2f9] flex justify-end gap-1.5">
+                <button type="button" onClick={() => openEdit(t)} aria-label="Edit tag" className="w-7 h-7 rounded-md border border-[#dce3ef] inline-flex items-center justify-center hover:bg-[#f4f7fc] cursor-pointer"><Edit2 className="w-3.5 h-3.5" /></button>
+                <button type="button" onClick={() => { commit({ ...store, tags: store.tags.filter((x) => x.id !== t.id) }); pushToast({ type: 'info', title: 'Tag removed' }); }} aria-label="Delete tag" className="w-7 h-7 rounded-md border border-red-200 text-red-700 inline-flex items-center justify-center hover:bg-red-50 cursor-pointer"><Trash2 className="w-3.5 h-3.5" /></button>
+              </div>
             </div>
-            <p className="text-xs text-[#647494]">{t.description || 'Used for filtering and routing rules'}</p>
-            <div className="pt-2 border-t border-[#eef2f9] flex justify-end gap-1.5">
-              <button type="button" onClick={() => openEdit(t)} aria-label="Edit tag" className="w-7 h-7 rounded-md border border-[#dce3ef] inline-flex items-center justify-center hover:bg-[#f4f7fc] cursor-pointer"><Edit2 className="w-3.5 h-3.5" /></button>
-              <button type="button" onClick={() => { commit({ ...store, tags: store.tags.filter((x) => x.id !== t.id) }); pushToast({ type: 'info', title: 'Tag removed' }); }} aria-label="Delete tag" className="w-7 h-7 rounded-md border border-red-200 text-red-700 inline-flex items-center justify-center hover:bg-red-50 cursor-pointer"><Trash2 className="w-3.5 h-3.5" /></button>
-            </div>
-          </div>
-        ))}
-      </div>
+          ))}
+        </div>
+      )}
 
       <AppModal open={modalOpen} onClose={() => setModalOpen(false)} title={editing ? 'Edit Tag' : 'Create Tag'} size="sm">
         <form onSubmit={handleSave} className="space-y-3.5">
@@ -454,7 +467,9 @@ export function CustomFieldsView({ language, onBackHome }: ViewProps) {
   const handleSave = (e: React.FormEvent) => {
     e.preventDefault();
     if (!name.trim()) return;
-    const safeKey = (key.trim() || name.trim().toLowerCase().replace(/[^a-z0-9]+/g, '_')).replace(/^_|_$/g, '');
+    const safeKey =
+      (key.trim() || name.trim().toLowerCase().replace(/[^a-z0-9]+/g, '_')).replace(/^_|_$/g, '') ||
+      `field_${Date.now().toString(36)}`;
     const rec: CustomFieldConfig = {
       id: editing?.id ?? `cf-${Date.now()}`,
       name: name.trim(),
@@ -462,7 +477,7 @@ export function CustomFieldsView({ language, onBackHome }: ViewProps) {
       entity,
       fieldType,
       required,
-      options: options.trim(),
+      options: fieldType === 'Select' ? options.trim() : '',
       active: editing?.active ?? true,
     };
     commit({
@@ -499,7 +514,15 @@ export function CustomFieldsView({ language, onBackHome }: ViewProps) {
               </tr>
             </thead>
             <tbody className="divide-y divide-[#eef2f9]">
-              {store.customFields.map((cf) => (
+              {store.customFields.length === 0 ? (
+                <tr>
+                  <td colSpan={7} className="px-4 py-10 text-center text-xs text-[#647494]">
+                    {isAr
+                      ? 'لا توجد حقول مخصصة بعد. أضف أول حقل لتوسيع بيانات الطلبات أو العملاء.'
+                      : 'No custom fields configured yet. Add a field to extend Order, Customer, or Driver records.'}
+                  </td>
+                </tr>
+              ) : store.customFields.map((cf) => (
                 <tr key={cf.id} className="hover:bg-[#f8fafd]">
                   <td className="px-4 py-3 font-semibold text-[#001036]">
                     {cf.name}

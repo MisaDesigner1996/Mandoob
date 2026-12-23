@@ -417,10 +417,20 @@ export function computeLiveQuote(params: {
   const store = params.store ?? loadPricingStore();
   const sRule =
     store.serviceRates.find((r) => r.service === params.service && r.active) ??
-    store.serviceRates[0];
+    store.serviceRates[0] ?? {
+      baseFare: 0.8,
+      perKmRate: 0.25,
+      extraStopFee: 0.5,
+      minFare: 1.0,
+      vatPercent: 10,
+    };
   const vRule =
     store.vehicleRates.find((r) => r.vehicle === params.vehicle && r.active) ??
-    store.vehicleRates[0];
+    store.vehicleRates[0] ?? {
+      flatSurcharge: 0,
+      multiplier: 1,
+      perKmOverride: undefined,
+    };
 
   const matrixRule =
     params.originZone && params.destinationZone

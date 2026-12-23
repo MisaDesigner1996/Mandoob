@@ -14,10 +14,9 @@ import {
   saveFleetStore,
   type DriverTransaction,
 } from './fleetStore';
-import {
-  calculateOrderPrice,
-  type DispatchOrder,
-  type OrderStatus,
+import type {
+  DispatchOrder,
+  OrderStatus,
 } from './mockOperations';
 
 function shortTime(): string {
@@ -122,14 +121,14 @@ export function assignDriverWithSync(orderId: string, driverId: string): {
   const prevDriverId = order.driverId;
   const now = shortTime();
   const rate = getDriverCommissionRate(newDrv.id);
-  const repriced = calculateOrderPrice({
-    service: order.service,
-    vehicleType: order.vehicleType,
-    distanceKm: order.distanceKm,
-    stopCount: order.dropoffs.length,
-    codAmount: order.price.codAmount,
+  const platformCommission = Number((order.price.total * rate).toFixed(3));
+  const driverPayout = Number((order.price.total - platformCommission).toFixed(3));
+  const repriced = {
+    ...order.price,
     commissionRate: rate,
-  });
+    platformCommission,
+    driverPayout,
+  };
 
   const isReassign = Boolean(prevDriverId && prevDriverId !== newDrv.id);
 

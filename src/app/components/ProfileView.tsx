@@ -1,5 +1,6 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { KeyRound, RotateCcw, Save, Trash2, ArrowLeft } from 'lucide-react';
+import { loadOperationSetupStore } from '../data/operationSetupStore';
 import type { AppLanguage, UserProfile } from '../types';
 import { AppModal } from './AppModal';
 import { useToast } from './ToastContext';
@@ -23,6 +24,7 @@ export function ProfileView({
 }: ProfileViewProps) {
   const isAr = language === 'ar';
   const { pushToast } = useToast();
+  const liveZones = useMemo(() => loadOperationSetupStore().zones, []);
 
   const [draft, setDraft] = useState<UserProfile>(profile);
   const [passwordOpen, setPasswordOpen] = useState(false);
@@ -205,11 +207,12 @@ export function ProfileView({
               onChange={(e) => setDraft({ ...draft, defaultZone: e.target.value })}
               className="w-full h-10 px-3 rounded-lg border border-[#cfd8e8] text-sm text-[#001036] bg-white"
             >
-              <option value="Manama Central">Manama Central</option>
-              <option value="Riffa & Isa Town">Riffa &amp; Isa Town</option>
-              <option value="Muharraq & Amwaj">Muharraq &amp; Amwaj</option>
-              <option value="Seef & Diplomatic Area">Seef &amp; Diplomatic Area</option>
               <option value="All Bahrain Zones">All Bahrain Zones</option>
+              {liveZones.map((z) => (
+                <option key={z.id} value={z.name}>
+                  {z.name}
+                </option>
+              ))}
             </select>
           </label>
 

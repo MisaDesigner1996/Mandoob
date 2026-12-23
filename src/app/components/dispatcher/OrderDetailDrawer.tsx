@@ -489,30 +489,45 @@ export function OrderDetailDrawer({
         }
       >
         <div className="space-y-2">
-          {activeReasonsList.map((item) => (
-            <label
-              key={item.id}
-              className={`flex items-center justify-between gap-2.5 p-3 rounded-lg border text-xs font-medium cursor-pointer ${
-                selectedReason === item.text
-                  ? 'border-[#001036] bg-[#f4f7fc] text-[#001036]'
-                  : 'border-[#e3e9f4] text-[#475569] hover:bg-[#f9fbfe]'
-              }`}
-            >
-              <span className="flex items-center gap-2.5">
-                <input
-                  type="radio"
-                  name="failure-reason"
-                  checked={selectedReason === item.text}
-                  onChange={() => setSelectedReason(item.text)}
-                  className="accent-[#001036]"
-                />
-                {item.text}
-              </span>
-              <span className="text-[10px] font-semibold text-[#647494] shrink-0">
-                {item.type}
-              </span>
-            </label>
-          ))}
+          {activeReasonsList.length === 0 ? (
+            <div className="space-y-2">
+              <p className="text-xs text-[#647494]">
+                No active reasons are configured in Operation Setup. Enter a reason below:
+              </p>
+              <input
+                type="text"
+                value={selectedReason}
+                onChange={(e) => setSelectedReason(e.target.value)}
+                placeholder={reasonModal === 'Failed' ? 'Describe delivery failure reason...' : 'Describe cancellation reason...'}
+                className="w-full h-9 px-3 rounded-lg border border-[#dce3ef] text-xs"
+              />
+            </div>
+          ) : (
+            activeReasonsList.map((item) => (
+              <label
+                key={item.id}
+                className={`flex items-center justify-between gap-2.5 p-3 rounded-lg border text-xs font-medium cursor-pointer ${
+                  selectedReason === item.text
+                    ? 'border-[#001036] bg-[#f4f7fc] text-[#001036]'
+                    : 'border-[#e3e9f4] text-[#475569] hover:bg-[#f9fbfe]'
+                }`}
+              >
+                <span className="flex items-center gap-2.5">
+                  <input
+                    type="radio"
+                    name="failure-reason"
+                    checked={selectedReason === item.text}
+                    onChange={() => setSelectedReason(item.text)}
+                    className="accent-[#001036]"
+                  />
+                  {item.text}
+                </span>
+                <span className="text-[10px] font-semibold text-[#647494] shrink-0">
+                  {item.type}
+                </span>
+              </label>
+            ))
+          )}
         </div>
       </AppModal>
     </>

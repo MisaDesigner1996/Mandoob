@@ -1,3 +1,13 @@
+import { useEffect, useRef } from 'react';
+import L from 'leaflet';
+import {
+  BAHRAIN_CENTER,
+  BAHRAIN_DEFAULT_ZOOM,
+  BASEMAP_TILES,
+  latLngToSchematic,
+  schematicRadiusToMeters,
+  schematicToLatLng,
+} from '../../../data/bahrainGeo';
 import type { ZoneConfig } from '../../../data/operationSetupStore';
 
 export interface MapMarkerItem {
@@ -23,6 +33,15 @@ interface BahrainMapPickerProps {
   ariaLabel?: string;
 }
 
+function escapeHtml(raw: string): string {
+  return raw
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
 export function BahrainMapPicker({
   zones = [],
   selectedZoneId = null,
@@ -34,189 +53,170 @@ export function BahrainMapPicker({
   heightClass = 'h-[360px]',
   ariaLabel = 'Interactive Bahrain map',
 }: BahrainMapPickerProps) {
-  const handleClick = (e: React.MouseEvent<SVGSVGElement>) => {
-    if (!onMapClick) return;
-    if ((e.target as Element).closest('[data-stop-map-click="true"]')) return;
-    const svg = e.currentTarget;
-    const rect = svg.getBoundingClientRect();
-    const x = Math.round(((e.clientX - rect.left) / rect.width) * 1000);
-    const y = Math.round(((e.clientY - rect.top) / rect.height) * 680);
-    onMapClick({
-      x: Math.max(40, Math.min(960, x)),
-      y: Math.max(40, Math.min(640, y)),
+  const containerRef = useRef<HTMLDivElement>(null);
+  const mapRef = useRef<L.Map | null>(null);
+  const overlayGroupRef = useRef<L.LayerGroup | null>(null);
+  const onMapClickRef = useRef(onMapClick);
+  const onSelectZoneRef = useRef(onSelectZone);
+  const onSelectMarkerRef = useRef(onSelectMarker);
+
+  useEffect(() => {
+    onMapClickRef.current = onMapClick;
+    onSelectZoneRef.current = onSelectZone;
+    onSelectMarkerRef.current = onSelectMarker;
+  }, [onMapClick, onSelectZone, onSelectMarker]);
+
+  useEffect(() => {
+    const el = containerRef.current;
+    if (!el || mapRef.current) return;
+
+    const map = L.map(el, {
+      center: [BAHRAIN_CENTER.lat, BAHRAIN_CENTER.lng],
+      zoom: BAHRAIN_DEFAULT_ZOOM - 1,
+      minZoom: 10,
+      maxZoom: 18,
+      zoomControl: true,
+      attributionControl: true,
     });
-  };
+
+    const cfg = BASEMAP_TILES.voyager;
+    L.tileLayer(cfg.url, {
+      attribution: cfg.attribution,
+      maxZoom: cfg.maxZoom,
+    }).addTo(map);
+
+    const group = L.layerGroup().addTo(map);
+
+    map.on('click', (e: L.LeafletMouseEvent) => {
+      if (!onMapClickRef.current) return;
+      onMapClickRef.current(latLngToSchematic(e.latlng.lat, e.latlng.lng));
+    });
+
+    mapRef.current = map;
+    overlayGroupRef.current = group;
+
+    const resizeObserver = new ResizeObserver(() => {
+      map.invalidateSize();
+    });
+    resizeObserver.observe(el);
+
+    return () => {
+      resizeObserver.disconnect();
+      map.remove();
+      mapRef.current = null;
+      overlayGroupRef.current = null;
+    };
+  }, []);
+
+  useEffect(() => {
+    const map = mapRef.current;
+    const group = overlayGroupRef.current;
+    if (!map || !group) return;
+
+    group.clearLayers();
+
+    // Coverage Zones
+    for (const z of zones) {
+      const isSelected = z.id === selectedZoneId;
+      const ll = schematicToLatLng(z.centerX, z.centerY, z.name);
+      const circle = L.circle(ll, {
+        radius: schematicRadiusToMeters(z.radius) * 0.72,
+        color: isSelected ? '#001036' : z.color,
+        opacity: z.active ? 0.88 : 0.35,
+        weight: isSelected ? 2.6 : 1.5,
+        dashArray: z.active ? (isSelected ? undefined : '5 4') : '2 4',
+        fillColor: z.color,
+        fillOpacity: z.active ? (isSelected ? 0.28 : 0.13) : 0.05,
+        interactive: Boolean(onSelectZoneRef.current),
+      });
+      if (onSelectZoneRef.current) {
+        circle.on('click', (e: L.LeafletMouseEvent) => {
+          L.DomEvent.stopPropagation(e);
+          onSelectZoneRef.current?.(z.id);
+        });
+      }
+      circle.addTo(group);
+
+      const labelIcon = L.divIcon({
+        className: 'mandoob-zone-tooltip',
+        html: `<span class="mandoob-zone-label ${isSelected ? 'mandoob-zone-label-dark' : ''}">${escapeHtml(z.name)}</span>`,
+        iconSize: [0, 0],
+        iconAnchor: [0, -18],
+      });
+      L.marker(ll, { icon: labelIcon, interactive: false }).addTo(group);
+    }
+
+    // Existing Markers (Warehouses, Service Points, etc.)
+    for (const m of markers) {
+      const ll = schematicToLatLng(m.x, m.y, m.label);
+      const bg = m.highlight ? '#001036' : m.active === false ? '#94a3b8' : m.color ?? '#001036';
+      const border = m.highlight ? '#7bfa00' : '#ffffff';
+      const textCol = m.highlight ? '#7bfa00' : '#ffffff';
+      const html = m.badge
+        ? `<div style="display:flex;flex-direction:column;align-items:center;gap:3px;transform:translate(-50%,-12px);">
+             <div style="min-width:44px;height:24px;padding:0 6px;border-radius:6px;background:${bg};border:2px solid ${border};color:${textCol};display:flex;align-items:center;justify-content:center;font-weight:800;font-size:8.5px;box-shadow:0 4px 10px rgba(0,16,54,0.22);">${escapeHtml(m.badge)}</div>
+             <span class="mandoob-zone-label" style="transform:none;">${escapeHtml(m.label)}</span>
+           </div>`
+        : `<div style="display:flex;flex-direction:column;align-items:center;gap:3px;transform:translate(-50%,-10px);">
+             <div style="width:20px;height:20px;border-radius:9999px;background:${bg};border:2px solid ${border};display:flex;align-items:center;justify-content:center;box-shadow:0 4px 10px rgba(0,16,54,0.22);"><span style="width:6px;height:6px;border-radius:9999px;background:${textCol};"></span></div>
+             <span class="mandoob-zone-label" style="transform:none;">${escapeHtml(m.label)}</span>
+           </div>`;
+
+      const icon = L.divIcon({
+        className: 'mandoob-zone-tooltip',
+        html,
+        iconSize: [0, 0],
+        iconAnchor: [0, 0],
+      });
+
+      const marker = L.marker(ll, { icon, interactive: Boolean(onSelectMarkerRef.current) });
+      if (onSelectMarkerRef.current) {
+        marker.on('click', (e: L.LeafletMouseEvent) => {
+          L.DomEvent.stopPropagation(e);
+          onSelectMarkerRef.current?.(m.id);
+        });
+      }
+      marker.addTo(group);
+    }
+
+    // Editable / Lookup Pin
+    if (pin) {
+      const ll = schematicToLatLng(pin.x, pin.y, pin.label);
+      if (pin.radius) {
+        L.circle(ll, {
+          radius: schematicRadiusToMeters(pin.radius) * 0.72,
+          color: pin.color ?? '#0066ff',
+          weight: 2.2,
+          fillColor: pin.color ?? '#0066ff',
+          fillOpacity: 0.18,
+          interactive: false,
+        }).addTo(group);
+      }
+
+      const pinIcon = L.divIcon({
+        className: 'mandoob-zone-tooltip',
+        html: `<div style="display:flex;flex-direction:column;align-items:center;gap:3px;transform:translate(-50%,-50%);">
+                 ${pin.label ? `<span class="mandoob-zone-label mandoob-zone-label-dark" style="transform:none;">${escapeHtml(pin.label)}</span>` : ''}
+                 <div style="width:22px;height:22px;border-radius:9999px;background:#001036;border:3px solid #7bfa00;display:flex;align-items:center;justify-content:center;box-shadow:0 6px 16px rgba(0,16,54,0.3);"><span style="width:6px;height:6px;border-radius:9999px;background:#7bfa00;"></span></div>
+               </div>`,
+        iconSize: [0, 0],
+        iconAnchor: [0, 0],
+      });
+      L.marker(ll, { icon: pinIcon, interactive: false, zIndexOffset: 500 }).addTo(group);
+    }
+  }, [markers, pin, selectedZoneId, zones]);
 
   return (
     <div
       className={`relative w-full ${heightClass} rounded-xl border border-[#dce3ef] bg-[#dce7f4] overflow-hidden select-none`}
     >
-      <svg
-        viewBox="0 0 1000 680"
-        preserveAspectRatio="xMidYMid meet"
+      <div
+        ref={containerRef}
         className={`w-full h-full ${onMapClick ? 'cursor-crosshair' : ''}`}
-        onClick={handleClick}
-        role="img"
         aria-label={ariaLabel}
-      >
-        <defs>
-          <pattern id="ops-sea-grid" width="48" height="48" patternUnits="userSpaceOnUse">
-            <path d="M 48 0 L 0 0 0 48" fill="none" stroke="#cfdded" strokeWidth="1" />
-          </pattern>
-        </defs>
-
-        <rect width="1000" height="680" fill="#dce7f4" />
-        <rect width="1000" height="680" fill="url(#ops-sea-grid)" />
-
-        {/* Bahrain Main Island */}
-        <path
-          d="M 215 160 Q 335 120, 485 152 Q 555 168, 560 230 Q 565 290, 585 335 Q 570 430, 505 565 Q 435 635, 345 600 Q 255 555, 228 455 Q 195 360, 200 260 Z"
-          fill="#f7f9fd"
-          stroke="#c1d1e5"
-          strokeWidth="2.5"
-        />
-        {/* Muharraq Island */}
-        <path
-          d="M 575 140 Q 655 100, 725 142 Q 740 198, 665 224 Q 585 215, 575 140 Z"
-          fill="#f7f9fd"
-          stroke="#c1d1e5"
-          strokeWidth="2.5"
-        />
-        {/* Amwaj Islands */}
-        <ellipse cx="755" cy="118" rx="40" ry="26" fill="#f7f9fd" stroke="#c1d1e5" strokeWidth="2" />
-        {/* Sitra Island */}
-        <path
-          d="M 575 352 Q 645 340, 662 405 Q 645 452, 585 438 Z"
-          fill="#f7f9fd"
-          stroke="#c1d1e5"
-          strokeWidth="2"
-        />
-
-        {/* Causeways & Highways */}
-        <line x1="510" y1="185" x2="588" y2="178" stroke="#ffffff" strokeWidth="8" />
-        <line x1="510" y1="185" x2="588" y2="178" stroke="#b6c6de" strokeWidth="1.5" strokeDasharray="4 4" />
-        <line x1="705" y1="142" x2="730" y2="128" stroke="#ffffff" strokeWidth="6" />
-        <line x1="548" y1="365" x2="586" y2="380" stroke="#ffffff" strokeWidth="7" />
-        <path d="M 240 265 Q 350 220, 520 245" fill="none" stroke="#e2eaf5" strokeWidth="6" strokeLinecap="round" />
-        <path d="M 430 185 L 445 365 L 405 490" fill="none" stroke="#e2eaf5" strokeWidth="7" strokeLinecap="round" />
-        <path d="M 325 180 L 445 365 L 615 395" fill="none" stroke="#e2eaf5" strokeWidth="5" strokeLinecap="round" />
-        <path d="M 280 455 L 405 490 L 530 320" fill="none" stroke="#e2eaf5" strokeWidth="4.5" strokeLinecap="round" />
-
-        {/* Coverage Zones */}
-        {zones.map((z) => {
-          const isSelected = z.id === selectedZoneId;
-          const opacity = z.active ? (isSelected ? 0.28 : 0.11) : 0.05;
-          return (
-            <g
-              key={z.id}
-              data-stop-map-click={onSelectZone ? 'true' : undefined}
-              onClick={() => onSelectZone?.(z.id)}
-              className={onSelectZone ? 'cursor-pointer' : ''}
-            >
-              <circle
-                cx={z.centerX}
-                cy={z.centerY}
-                r={z.radius}
-                fill={z.color}
-                fillOpacity={opacity}
-                stroke={isSelected ? '#001036' : z.color}
-                strokeOpacity={z.active ? 0.85 : 0.35}
-                strokeWidth={isSelected ? 2.6 : 1.5}
-                strokeDasharray={z.active ? (isSelected ? undefined : '5 4') : '2 4'}
-              />
-              <text
-                x={z.centerX}
-                y={z.centerY + 4}
-                textAnchor="middle"
-                fontSize={isSelected ? '11.5' : '10.5'}
-                fontWeight="700"
-                fill={z.active ? '#001036' : '#647494'}
-                className="pointer-events-none"
-              >
-                {z.name}
-              </text>
-            </g>
-          );
-        })}
-
-        {/* Existing Markers */}
-        {markers.map((m) => (
-          <g
-            key={m.id}
-            transform={`translate(${m.x}, ${m.y})`}
-            data-stop-map-click={onSelectMarker ? 'true' : undefined}
-            onClick={() => onSelectMarker?.(m.id)}
-            className={onSelectMarker ? 'cursor-pointer' : ''}
-          >
-            <rect
-              x={m.badge ? -22 : -11}
-              y={m.badge ? -12 : -11}
-              width={m.badge ? 44 : 22}
-              height={m.badge ? 24 : 22}
-              rx={m.badge ? 6 : 11}
-              fill={m.highlight ? '#001036' : m.active === false ? '#94a3b8' : m.color ?? '#001036'}
-              stroke={m.highlight ? '#7bfa00' : '#ffffff'}
-              strokeWidth={m.highlight ? 2.4 : 2}
-            />
-            {m.badge ? (
-              <text
-                x="0"
-                y="4"
-                textAnchor="middle"
-                fontSize="8.5"
-                fontWeight="800"
-                fill={m.highlight ? '#7bfa00' : '#ffffff'}
-              >
-                {m.badge}
-              </text>
-            ) : (
-              <circle r="3.5" fill={m.highlight ? '#7bfa00' : '#ffffff'} />
-            )}
-            <text
-              x="0"
-              y={m.badge ? 25 : 22}
-              textAnchor="middle"
-              fontSize="10"
-              fontWeight="700"
-              fill="#001036"
-              className="pointer-events-none"
-            >
-              {m.label}
-            </text>
-          </g>
-        ))}
-
-        {/* Editable / Lookup Pin */}
-        {pin && (
-          <g transform={`translate(${pin.x}, ${pin.y})`} className="pointer-events-none">
-            {pin.radius && (
-              <circle
-                r={pin.radius}
-                fill={pin.color ?? '#0066ff'}
-                fillOpacity="0.18"
-                stroke={pin.color ?? '#0066ff'}
-                strokeWidth="2.2"
-              />
-            )}
-            <circle r="11" fill="#001036" stroke="#7bfa00" strokeWidth="3" />
-            <circle r="3" fill="#7bfa00" />
-            {pin.label && (
-              <text
-                y="-17"
-                textAnchor="middle"
-                fontSize="10.5"
-                fontWeight="700"
-                fill="#001036"
-              >
-                {pin.label}
-              </text>
-            )}
-          </g>
-        )}
-      </svg>
-
+      />
       {onMapClick && (
-        <div className="absolute bottom-2.5 start-2.5 px-2.5 py-1 rounded-md bg-white/90 border border-[#dce3ef] text-[10.5px] font-medium text-[#001036] backdrop-blur-xs pointer-events-none">
+        <div className="absolute bottom-2.5 start-2.5 z-[400] px-2.5 py-1 rounded-md bg-white/95 border border-[#dce3ef] text-[10.5px] font-medium text-[#001036] backdrop-blur-xs shadow-xs pointer-events-none">
           Click map to place coordinates
         </div>
       )}

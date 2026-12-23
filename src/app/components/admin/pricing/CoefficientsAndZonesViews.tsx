@@ -407,7 +407,11 @@ export function PricingZonesView({ language, onBackHome }: ViewProps) {
               <button
                 type="button"
                 onClick={() => {
-                  commit({ ...store, pricingZones: store.pricingZones.filter((x) => x.id !== pz.id) });
+                  const remaining = store.pricingZones.filter((x) => x.id !== pz.id);
+                  commit({ ...store, pricingZones: remaining });
+                  if (selectedId === pz.id) {
+                    setSelectedId(remaining[0]?.id ?? null);
+                  }
                   pushToast({ type: 'info', title: `${pz.name} removed` });
                 }}
                 aria-label={`Delete ${pz.name}`}
