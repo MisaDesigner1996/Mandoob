@@ -35,6 +35,19 @@ import {
   InvoiceSettingsView,
   PromotionsView,
 } from './components/admin/FinanceSettingsViews';
+import { ZoningView } from './components/admin/operationSetup/ZoningView';
+import {
+  DeliveryMethodsView,
+  ServicesView,
+  VehicleTypesView,
+} from './components/admin/operationSetup/CatalogSetupViews';
+import { DispatchingView } from './components/admin/operationSetup/DispatchingView';
+import {
+  FailureReasonView,
+  ServicePointView,
+  ShipmentLabelView,
+  WarehousesView,
+} from './components/admin/operationSetup/LogisticsSetupViews';
 import { DispatcherConsole } from './components/dispatcher/DispatcherConsole';
 import { ModuleBlueprintView } from './components/ModuleBlueprintView';
 import { NavIcon } from './components/NavIcon';
@@ -306,6 +319,7 @@ function MandoobShellInner({ onBackToLanding }: MandoobAppProps) {
       window.localStorage.removeItem('mandoob_fleet_data_v1');
       window.localStorage.removeItem('mandoob_customers_data_v1');
       window.localStorage.removeItem('mandoob_finance_data_v1');
+      window.localStorage.removeItem('mandoob_operations_setup_v1');
     } catch {
       // Ignore
     }
@@ -846,6 +860,72 @@ function MandoobShellInner({ onBackToLanding }: MandoobAppProps) {
             />
           )}
 
+          {state.activeAdminPage === 'zoning' && (
+            <ZoningView
+              language={state.language}
+              onBackHome={() => navigateAdmin('home')}
+            />
+          )}
+
+          {state.activeAdminPage === 'services' && (
+            <ServicesView
+              language={state.language}
+              onBackHome={() => navigateAdmin('home')}
+              onOpenDispatching={() => navigateAdmin('dispatching')}
+            />
+          )}
+
+          {state.activeAdminPage === 'delivery-methods' && (
+            <DeliveryMethodsView
+              language={state.language}
+              onBackHome={() => navigateAdmin('home')}
+            />
+          )}
+
+          {state.activeAdminPage === 'vehicle-types' && (
+            <VehicleTypesView
+              language={state.language}
+              onBackHome={() => navigateAdmin('home')}
+              onOpenDispatching={() => navigateAdmin('dispatching')}
+            />
+          )}
+
+          {state.activeAdminPage === 'dispatching' && (
+            <DispatchingView
+              language={state.language}
+              onBackHome={() => navigateAdmin('home')}
+              onNavigate={navigateAdmin}
+            />
+          )}
+
+          {state.activeAdminPage === 'failure-reason' && (
+            <FailureReasonView
+              language={state.language}
+              onBackHome={() => navigateAdmin('home')}
+            />
+          )}
+
+          {state.activeAdminPage === 'shipment-label' && (
+            <ShipmentLabelView
+              language={state.language}
+              onBackHome={() => navigateAdmin('home')}
+            />
+          )}
+
+          {state.activeAdminPage === 'service-point' && (
+            <ServicePointView
+              language={state.language}
+              onBackHome={() => navigateAdmin('home')}
+            />
+          )}
+
+          {state.activeAdminPage === 'warehouses' && (
+            <WarehousesView
+              language={state.language}
+              onBackHome={() => navigateAdmin('home')}
+            />
+          )}
+
           {state.activeAdminPage === 'profile' && (
             <ProfileView
               profile={state.profile}
@@ -859,17 +939,8 @@ function MandoobShellInner({ onBackToLanding }: MandoobAppProps) {
 
           {state.activeAdminPage !== 'home' &&
             state.activeAdminPage !== 'profile' &&
-            state.activeAdminPage !== 'dashboard' &&
-            state.activeAdminPage !== 'orders' &&
-            state.activeAdminPage !== 'drivers' &&
-            state.activeAdminPage !== 'customers' &&
-            state.activeAdminPage !== 'working-types' &&
-            state.activeAdminPage !== 'teams' &&
-            state.activeAdminPage !== 'accounting' &&
-            state.activeAdminPage !== 'invoice-settings' &&
-            state.activeAdminPage !== 'promotions' &&
-            state.activeAdminPage !== 'customer-withdraw-setting' &&
-            activeNavItem && (
+            activeNavItem &&
+            !activeNavItem.built && (
               <ModuleBlueprintView
                 key={activeNavItem.id}
                 item={activeNavItem}

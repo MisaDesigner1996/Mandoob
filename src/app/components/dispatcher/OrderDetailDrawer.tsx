@@ -11,13 +11,13 @@ import {
   AlertTriangle,
 } from 'lucide-react';
 import {
-  FAILURE_REASONS,
   ORDER_STATUS_META,
   formatBHD,
   type DispatchDriver,
   type DispatchOrder,
   type OrderStatus,
 } from '../../data/mockOperations';
+import { loadOperationSetupStore } from '../../data/operationSetupStore';
 import type { AppLanguage } from '../../types';
 import { AppModal } from '../AppModal';
 import { useToast } from '../ToastContext';
@@ -56,7 +56,13 @@ export function OrderDetailDrawer({
   const [tab, setTab] = useState<'overview' | 'events' | 'price'>('overview');
   const [driverDraft, setDriverDraft] = useState('');
   const [reasonModal, setReasonModal] = useState<'Failed' | 'Canceled' | null>(null);
-  const [selectedReason, setSelectedReason] = useState(FAILURE_REASONS[0]);
+  const [selectedReason, setSelectedReason] = useState('');
+
+  const configuredReasons = loadOperationSetupStore().failureReasons.filter((r) => r.active);
+  const modalReasons = reasonModal === 'Canceled'
+    ? configuredReasons.filter((r) => r.type === 'Cancellation')
+    : configuredReasons.filter((r) => r.type !== 'Cancellation');
+  const activeReasonsList = modalReasons.length > 0 ? modalReasons : configuredReasons;
 
   useEffect(() => {
     if (order) {
@@ -416,7 +422,8 @@ export function OrderDetailDrawer({
                 <button
                   type="button"
                   onClick={() => {
-                    setSelectedReason(FAILURE_REASONS[0]);
+                    const list = configuredReasons.filter((r) => r.type !== 'Cancellation');
+                    setSelectedReason((list[0] ?? configuredReasons[0])?.text ?? 'Delivery failed');
                     setReasonModal('Failed');
                   }}
                   className="h-9 px-3 rounded-lg border border-red-200 bg-white text-xs font-semibold text-red-700 hover:bg-red-50 cursor-pointer"
@@ -426,7 +433,8 @@ export function OrderDetailDrawer({
                 <button
                   type="button"
                   onClick={() => {
-                    setSelectedReason(FAILURE_REASONS[4]);
+                    const list = configuredReasons.filter((r) => r.type === 'Cancellation');
+                    setSelectedReason((list[0] ?? configuredReasons[0])?.text ?? 'Order canceled');
                     setReasonModal('Canceled');
                   }}
                   className="h-9 px-3 rounded-lg border border-[#dce3ef] bg-white text-xs font-semibold text-[#475569] hover:bg-[#eef2f9] cursor-pointer"
@@ -481,23 +489,28 @@ export function OrderDetailDrawer({
         }
       >
         <div className="space-y-2">
-          {FAILURE_REASONS.map((r) => (
+          {activeReasonsList.map((item) => (
             <label
-              key={r}
-              className={`flex items-center gap-2.5 p-3 rounded-lg border text-xs font-medium cursor-pointer ${
-                selectedReason === r
+              key={item.id}
+              className={`flex items-center justify-between gap-2.5 p-3 rounded-lg border text-xs font-medium cursor-pointer ${
+                selectedReason === item.text
                   ? 'border-[#001036] bg-[#f4f7fc] text-[#001036]'
                   : 'border-[#e3e9f4] text-[#475569] hover:bg-[#f9fbfe]'
               }`}
             >
-              <input
-                type="radio"
-                name="failure-reason"
-                checked={selectedReason === r}
-                onChange={() => setSelectedReason(r)}
-                className="accent-[#001036]"
-              />
-              {r}
+              <span className="flex items-center gap-2.5">
+                <input
+                  type="radio"
+                  name="failure-reason"
+                  checked={selectedReason === item.text}
+                  onChange={() => setSelectedReason(item.text)}
+                  className="accent-[#001036]"
+                />
+                {item.text}
+              </span>
+              <span className="text-[10px] font-semibold text-[#647494] shrink-0">
+                {item.type}
+              </span>
             </label>
           ))}
         </div>
