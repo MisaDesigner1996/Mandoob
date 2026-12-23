@@ -7,26 +7,27 @@ import {Suspense, lazy, useEffect, useState} from 'react';
 
 const OptionOneIncident = lazy(() => import('./options/OptionOneIncident'));
 const OptionTwoDrime = lazy(() => import('./options/OptionTwoDrime'));
+const MandoobApp = lazy(() => import('./app/MandoobApp'));
 
-type OptionKey = '1' | '2';
+type OptionKey = '1' | '2' | 'app';
 
 function readInitialOption(): OptionKey {
   if (typeof window === 'undefined') {
-    return '2';
+    return 'app';
   }
   const param = new URLSearchParams(window.location.search).get('option');
-  if (param === '1' || param === '2') {
+  if (param === '1' || param === '2' || param === 'app') {
     return param;
   }
   try {
     const saved = window.localStorage.getItem('mandoob_design_option');
-    if (saved === '1' || saved === '2') {
+    if (saved === '1' || saved === '2' || saved === 'app') {
       return saved;
     }
   } catch {
     // Ignore storage access errors in restricted contexts
   }
-  return '2';
+  return 'app';
 }
 
 export default function App() {
@@ -55,27 +56,33 @@ export default function App() {
     <>
       <Suspense
         fallback={
-          <div className="min-h-screen flex items-center justify-center bg-white text-sm font-medium text-[#4e6157]">
-            Loading design preview…
+          <div className="min-h-screen flex items-center justify-center bg-[#f4f7fc] text-sm font-medium text-[#334155]">
+            Loading Mandoob…
           </div>
         }
       >
         <div key={activeOption} className="option-switch-anim">
-          {activeOption === '1' ? <OptionOneIncident /> : <OptionTwoDrime />}
+          {activeOption === '1' ? (
+            <OptionOneIncident />
+          ) : activeOption === '2' ? (
+            <OptionTwoDrime onLaunchApp={() => switchOption('app')} />
+          ) : (
+            <MandoobApp onBackToLanding={() => switchOption('2')} />
+          )}
         </div>
       </Suspense>
 
-      {/* Unobtrusive Floating Client Option Switcher (mobile safe-area aware) */}
+      {/* Unobtrusive Floating Client View Switcher (mobile safe-area aware) */}
       <div
         role="region"
-        aria-label="Design option switcher"
+        aria-label="View switcher"
         className="fixed bottom-[max(0.5rem,env(safe-area-inset-bottom))] left-1/2 -translate-x-1/2 z-50 flex items-center gap-0.5 rounded-full border border-white/15 bg-[#001036]/94 p-0.5 sm:p-1 text-white shadow-[0_14px_34px_-10px_rgba(0,0,0,0.48)] backdrop-blur-md"
       >
         <button
           type="button"
           onClick={() => switchOption('1')}
           aria-pressed={activeOption === '1'}
-          className={`min-h-[32px] sm:min-h-[34px] rounded-full px-3.5 sm:px-3.5 py-1 text-[11px] sm:text-[11.5px] font-semibold transition-all duration-200 cursor-pointer whitespace-nowrap ${
+          className={`min-h-[30px] sm:min-h-[32px] rounded-full px-3 py-1 text-[11px] font-semibold transition-all duration-200 cursor-pointer whitespace-nowrap ${
             activeOption === '1'
               ? 'bg-[#feee00] text-[#141414] shadow-sm'
               : 'text-white/75 hover:text-white'
@@ -87,13 +94,25 @@ export default function App() {
           type="button"
           onClick={() => switchOption('2')}
           aria-pressed={activeOption === '2'}
-          className={`min-h-[32px] sm:min-h-[34px] rounded-full px-3.5 sm:px-3.5 py-1 text-[11px] sm:text-[11.5px] font-semibold transition-all duration-200 cursor-pointer whitespace-nowrap ${
+          className={`min-h-[30px] sm:min-h-[32px] rounded-full px-3 py-1 text-[11px] font-semibold transition-all duration-200 cursor-pointer whitespace-nowrap ${
             activeOption === '2'
               ? 'bg-[#7bfa00] text-[#001036] shadow-sm'
               : 'text-white/75 hover:text-white'
           }`}
         >
           Option 02
+        </button>
+        <button
+          type="button"
+          onClick={() => switchOption('app')}
+          aria-pressed={activeOption === 'app'}
+          className={`min-h-[30px] sm:min-h-[32px] rounded-full px-3 py-1 text-[11px] font-semibold transition-all duration-200 cursor-pointer whitespace-nowrap ${
+            activeOption === 'app'
+              ? 'bg-[#7bfa00] text-[#001036] shadow-sm'
+              : 'text-white/75 hover:text-white'
+          }`}
+        >
+          App Demo
         </button>
       </div>
     </>

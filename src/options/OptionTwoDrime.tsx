@@ -377,7 +377,7 @@ function AccordionRow({
   );
 }
 
-export default function OptionTwoDrime() {
+export default function OptionTwoDrime({ onLaunchApp }: { onLaunchApp?: () => void } = {}) {
   const [mobileMenu, setMobileMenu] = useState(false);
   const [activeMode, setActiveMode] = useState<'dispatch' | 'drivers' | 'hubs' | 'cod'>('dispatch');
   const [rowOneIdx, setRowOneIdx] = useState(0);
@@ -403,6 +403,10 @@ export default function OptionTwoDrime() {
 
   const openDemo = () => {
     setMobileMenu(false);
+    if (onLaunchApp) {
+      onLaunchApp();
+      return;
+    }
     setFormErr('');
     setSent(false);
     setDemoOpen(true);

@@ -189,6 +189,60 @@
 }
 
 /* =====================================================================
+   MANDOOB OPERATIONS PLATFORM — Option 02 Palette (#001036 + #7bfa00)
+   Clean, high-contrast SaaS console typography & tabular numeric rhythm
+   ===================================================================== */
+.mandoob-app-scope {
+  font-family: "Schibsted Grotesk", ui-sans-serif, system-ui, sans-serif;
+  background-color: #f4f7fc;
+  color: #001036;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.mandoob-app-scope .app-display {
+  font-family: "Cabinet Grotesk", "Schibsted Grotesk", ui-sans-serif, sans-serif;
+  letter-spacing: -0.02em;
+}
+
+.mandoob-app-scope .tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.mandoob-app-scope button:focus-visible,
+.mandoob-app-scope a:focus-visible,
+.mandoob-app-scope input:focus-visible,
+.mandoob-app-scope select:focus-visible,
+.mandoob-app-scope textarea:focus-visible {
+  outline: 2px solid #001036;
+  outline-offset: 2px;
+}
+
+@keyframes progressFill {
+  from { width: 0%; }
+  to { width: 100%; }
+}
+
+.mandoob-loader-bar {
+  animation: progressFill 2.4s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes toastSlideIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.toast-enter {
+  animation: toastSlideIn 0.2s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* =====================================================================
    SHARED SMOOTH MOTION & MICRO-INTERACTION SYSTEM (Compositor-only)
    ===================================================================== */
 @keyframes panelSettle {
